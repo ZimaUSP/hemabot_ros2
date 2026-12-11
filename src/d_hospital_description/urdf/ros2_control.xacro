@@ -20,9 +20,9 @@
 	  <param name='right_static_duty'>0.26</param>
 	  <param name='right_duty_per_rad_s'>0.1042</param>
 	  <!-- PI feedback on wheel speed (duty per rad/s, duty per rad) -->
-	  <param name='speed_kp'>0.06</param>
-	  <param name='speed_ki'>0.15</param>
-	  <param name='speed_integral_limit'>0.25</param>
+	  <param name='speed_kp'>0.3</param>
+	  <param name='speed_ki'>2</param>
+	  <param name='speed_integral_limit'>100</param>
 	  <param name='max_duty'>1.0</param>
 	  <param name='spin_up_time'>0.2</param>
 	  <!-- Warn when two control cycles are further apart than this (s) -->

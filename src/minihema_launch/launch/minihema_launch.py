@@ -20,6 +20,7 @@ from launch.event_handlers import OnProcessStart
 
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -81,7 +82,9 @@ def generate_launch_description():
     # which requires that node to already be up and visible on the ROS
     # graph, which was the root cause of the "Node not found" crash.
     # -----------------------------------------------------------------
-    robot_description_content = Command(["xacro ", xacro_file])
+    robot_description_content = ParameterValue(
+        Command(["xacro ", xacro_file]), value_type=str
+    )
     robot_description = {"robot_description": robot_description_content}
 
     # Start robot state publisher directly (no longer via include, since we
