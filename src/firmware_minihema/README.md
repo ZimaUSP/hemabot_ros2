@@ -80,6 +80,40 @@ Quanto melhor o feedforward, menor o trabalho do PI e mais limpa a partida. Com 
 Para o `static_duty`: aumente o duty aos poucos com o robô parado no chão até a roda começar a
 girar (o `motor_test` ajuda) e use um valor um pouco abaixo disso.
 
+### Coleta automática e sugestão de ganhos PI
+
+No Raspberry Pi, pare o `ros2_control` e qualquer outro processo que use os GPIOs dos motores.
+No primeiro ensaio, mantenha o robô seguro com as rodas livres. Use níveis de PWM que possam
+ser aplicados na montagem do teste. Os números do exemplo são percentuais (de 1 a 100):
+
+```bash
+ros2 run firmware_minihema motor_test --calibrate encoders.csv 35 45 55 65 75
+ros2 run firmware_minihema calibrate_wheel_speed.py encoders.csv
+# Ou, a partir da raiz do repositório, sem ROS:
+python3 src/firmware_minihema/scripts/calibrate_wheel_speed.py encoders.csv
+```
+
+A coleta exige de 3 a 10 níveis crescentes, aciona uma roda por vez nos dois sentidos e usa
+patamares de 4 s, com 2 s de repouso entre sequências. O CSV novo registra os degraus de PWM,
+as contagens e os instantes dos últimos pulsos no mesmo relógio. `Ctrl+C` e `SIGTERM` encerram
+o ensaio e desligam os motores. Use outro nome de arquivo para repetir a coleta.
+
+O script ajusta uma reta PWM × velocidade em regime para cada roda e sentido, depois combina
+os dois sentidos por roda. Para o PI, ajusta um modelo de primeira ordem com atraso à posição
+do encoder durante os degraus entre patamares em movimento. Usa a regra SIMC com margem para
+a frequência do controle e para o filtro de velocidade. Os padrões são 12 pulsos/volta,
+20 Hz e `velocity_filter_alpha=0.5`; use `--help` se o hardware estiver configurado de outra forma.
+
+Os diagnósticos aparecem no stderr e as linhas `<param>` no stdout. O script pode imprimir
+feedforward parcial e retorna código 1 se faltar algum parâmetro. A sugestão de PI requer pelo
+menos um transiente mensurável por roda e sentido. Se faltarem dados, repita com patamares
+estáveis e degraus mais separados dentro da faixa segura do ensaio.
+
+Revise os valores antes de copiá-los para `d_hospital_description/urdf/ros2_control.xacro`.
+O ensaio com rodas livres serve para testar a coleta e estimar valores iniciais. Valide sob
+carga, em malha fechada, o erro em regime, o tempo de acomodação e o quanto a velocidade ultrapassa
+a referência. Nenhum parâmetro é aplicado pelo script.
+
 ## Diagnóstico de atraso
 
 Com o robô **suspenso**:
