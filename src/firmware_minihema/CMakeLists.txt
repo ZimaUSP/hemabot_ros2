@@ -75,6 +75,7 @@ target_link_libraries(motor_test
 )
 
 target_compile_options(motor_test PRIVATE -w)  # Remove warnings (optional)
+target_compile_features(motor_test PRIVATE cxx_std_11)
 
 # ------------------------------------------------------------------------------
 # Install executables
@@ -191,6 +192,7 @@ install(
 install(
   PROGRAMS
     scripts/measure_drive_latency.py
+    scripts/calibrate_wheel_speed.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
