@@ -110,6 +110,26 @@ Response run_closed_loop(WheelSpeedController & controller, SimulatedWheel & whe
 
 }  // namespace
 
+TEST(WheelSpeedController, StartupFeedforwardReductionTapersOutsideLowSpeedBand)
+{
+  const MotorFeedforward feedforward{0.26, 0.074};
+  auto config = kConfig;
+  config.low_speed_feedforward_reduction = 0.02;
+  WheelSpeedController controller(feedforward, config);
+
+  const auto startup_duty = [&](double speed) {
+      controller.reset();
+      return controller.update(speed, kNoMeasurement, kControlPeriod);
+    };
+  EXPECT_DOUBLE_EQ(startup_duty(0.0), 0.0);
+  EXPECT_NEAR(startup_duty(-3.0), -(feedforward.duty_for(3.0) - 0.02), 1e-9);
+  EXPECT_NEAR(startup_duty(3.2), feedforward.duty_for(3.2) - 0.02, 1e-9);
+  EXPECT_NEAR(startup_duty(2.7), feedforward.duty_for(2.7) - 0.01, 1e-9);
+  EXPECT_NEAR(startup_duty(3.4), feedforward.duty_for(3.4) - 0.01, 1e-9);
+  EXPECT_DOUBLE_EQ(startup_duty(2.4), feedforward.duty_for(2.4));
+  EXPECT_DOUBLE_EQ(startup_duty(3.7), feedforward.duty_for(3.7));
+}
+
 // ---------------------------------------------------------------------------------------------
 // MotorFeedforward
 // ---------------------------------------------------------------------------------------------

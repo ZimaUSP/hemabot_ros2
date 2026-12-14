@@ -42,7 +42,8 @@ typedef enum {
 //
 
 void Motor_Init(void);
-void Motor_Run(UBYTE motor, DIR dir, UWORD speed);
+// Returns the PWM count sent to softPwmWrite (0 to 255).
+UWORD Motor_Run(UBYTE motor, DIR dir, UWORD speed);
 void Motor_Stop(UBYTE motor);
 UBYTE Motor_Direction(UBYTE motor);
 #ifdef __cplusplus

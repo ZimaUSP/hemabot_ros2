@@ -81,14 +81,14 @@ void add_right_wheel(){
 
 // Drive one motor with a signed duty cycle in [-1, 1]. The duty is applied with 1% resolution,
 // which is what Motor_Run accepts.
-static void drive_motor(UBYTE motor, double duty, volatile int *encoder_direction) {
+static int drive_motor(UBYTE motor, double duty, volatile int *encoder_direction) {
   double magnitude = fabs(duty);
   if (!(magnitude <= 1.0)) magnitude = 1.0;  // also catches NaN
 
   int percent = (int)lround(magnitude * 100.0);
   if (percent == 0) {
     Motor_Stop(motor);
-    return;
+    return 0;
   }
 
   DIR direction = (duty > 0.0) ? FORWARD : BACKWARD;
@@ -97,12 +97,15 @@ static void drive_motor(UBYTE motor, double duty, volatile int *encoder_directio
   // direction. It only changes while the motor is driven, because a coasting wheel keeps
   // turning the way it was going.
   *encoder_direction = direction;
-  Motor_Run(motor, direction, (UWORD)percent);
+  const int pwm = Motor_Run(motor, direction, (UWORD)percent);
+  return direction == FORWARD ? pwm : -pwm;
 }
 
-void set_motor_duties(double left_duty, double right_duty) {
-  drive_motor(MOTORA, left_duty, &left_wheel_direction);
-  drive_motor(MOTORB, right_duty, &right_wheel_direction);
+MotorPwmCounts set_motor_duties(double left_duty, double right_duty) {
+  MotorPwmCounts pwm;
+  pwm.left = drive_motor(MOTORA, left_duty, &left_wheel_direction);
+  pwm.right = drive_motor(MOTORB, right_duty, &right_wheel_direction);
+  return pwm;
 }
 
 void handler(int signo) {

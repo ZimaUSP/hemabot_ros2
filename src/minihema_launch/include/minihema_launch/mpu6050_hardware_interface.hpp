@@ -1,10 +1,8 @@
 #ifndef _MINIHEMA_LAUNCH__MPU6050_HARDWARE_HPP_
 #define _MINIHEMA_LAUNCH__MPU6050_HARDWARE_HPP_
 
-#include <memory>
-#include <thread>
+#include <limits>
 #include <vector>
-#include <string>
 
 #include "hardware_interface/handle.hpp"
 #include "hardware_interface/hardware_info.hpp"
@@ -39,19 +37,17 @@ class MPU6050Hardware : public hardware_interface::SensorInterface
     return_type read(const rclcpp::Time & time, const rclcpp::Duration & period) override;
 
   private:
-	Quaternion orientation;
-	double angular_vel_x;
-	double angular_vel_y;
-	double angular_vel_z;
-	double linear_accel_x;
-	double linear_accel_y;
-	double linear_accel_z;
-	  	
-	Quaternion quat;
-	float euler_angles[3]; 
-	float gyro_values[3];
-  	float accel_values[3];
-
+    static constexpr double kInvalid = std::numeric_limits<double>::quiet_NaN();
+    Quaternion orientation{kInvalid, kInvalid, kInvalid, kInvalid};
+    double angular_vel_x{kInvalid};
+    double angular_vel_y{kInvalid};
+    double angular_vel_z{kInvalid};
+    double linear_accel_x{kInvalid};
+    double linear_accel_y{kInvalid};
+    double linear_accel_z{kInvalid};
+    MPU6050 device_{0x68};
+    bool imu_unavailable_{false};
+    rclcpp::Clock steady_clock_{RCL_STEADY_TIME};
     rclcpp::Logger logger_;
 };
 

@@ -1,237 +1,255 @@
-//-------------------------------MPU6050 Accelerometer and Gyroscope C++ library-----------------------------
-//Made changes to class and renamed file. Adapted from Alex Mous (https://github.com/alex-mous/MPU6050-C-CPP-Library-for-Raspberry-Pi)
-//Copyright (c) 2019, Alex Mous
-//Licensed under the CC BY-NC SA 4.0
+// MPU6050 Accelerometer and Gyroscope C++ library
+// Adapted from https://github.com/alex-mous/MPU6050-C-CPP-Library-for-Raspberry-Pi
+// Copyright (c) 2019, Alex Mous
+// Licensed under the CC BY-NC SA 4.0
 
 #include "minihema_launch/mpu6050_lib.h"
 
-MPU6050::MPU6050(int8_t addr, bool run_update_thread) {
-	int status;
+#include <algorithm>
+#include <cmath>
+#include <fcntl.h>
+#include <linux/i2c-dev.h>
+#include <linux/i2c.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
 
-	MPU6050_addr = addr;
-	dt = 0.009; //Loop time (recalculated with each loop)
-	_first_run = 1; //Variable for whether to set gyro angle to acceleration angle in compFilter
-	calc_yaw = false;
+extern "C" {
+#include <i2c/smbus.h>
+}
 
-	f_dev = open("/dev/i2c-1", O_RDWR); //Open the I2C device file
-	if (f_dev < 0) { //Catch errors
-		std::cout << "ERR (MPU6050.cpp:MPU6050()): Failed to open /dev/i2c-1. Please check that I2C is enabled with raspi-config\n"; //Print error message
+namespace
+{
+constexpr std::chrono::milliseconds kUpdatePeriod{10};
+constexpr std::chrono::milliseconds kMaxSampleAge{100};
+constexpr std::chrono::milliseconds kMaxUnchangedFrameAge{150};
+constexpr std::chrono::milliseconds kReconnectDelay{500};
+constexpr std::chrono::milliseconds kWakeDelay{50};
+constexpr std::array<int, 3> kAccelOffsets{A_OFF_X, A_OFF_Y, A_OFF_Z};
+constexpr std::array<int, 3> kGyroOffsets{G_OFF_X, G_OFF_Y, G_OFF_Z};
+
+int decodeWord(const uint8_t * bytes)
+{
+	const int word = (static_cast<int>(bytes[0]) << 8) | bytes[1];
+	return word < 0x8000 ? word : word - 0x10000;
+}
+} // namespace
+
+MPU6050::MPU6050(uint8_t address, bool run_update_thread, bool calc_yaw)
+	: address_(address), calc_yaw_(calc_yaw)
+{
+	if (run_update_thread) {
+		running_ = true;
+		worker_ = std::thread(&MPU6050::update, this);
+	} else {
+		connect();
+	}
+}
+
+MPU6050::~MPU6050()
+{
+	running_ = false;
+	if (worker_.joinable()) {
+		worker_.join();
+	}
+	disconnect();
+}
+
+bool MPU6050::connect()
+{
+	fd_ = open("/dev/i2c-1", O_RDWR | O_CLOEXEC);
+	if (fd_ < 0) {
+		return false;
 	}
 
-	status = ioctl(f_dev, I2C_SLAVE, MPU6050_addr); //Set the I2C bus to use the correct address
-	if (status < 0) {
-		std::cout << "ERR (MPU6050.cpp:MPU6050()): Could not get I2C bus with " << addr << " address. Please confirm that this address is correct\n"; //Print error message
+	// Keep factory trim intact. Calibration offsets are applied in software.
+	if (ioctl(fd_, I2C_SLAVE, static_cast<unsigned long>(address_)) < 0 ||
+		i2c_smbus_read_byte_data(fd_, 0x75) != 0x68 || // WHO_AM_I
+		i2c_smbus_write_byte_data(fd_, 0x6b, 0x00) != 0 || // wake
+		i2c_smbus_write_byte_data(fd_, 0x1a, 0x03) != 0 || // DLPF 44 Hz
+		i2c_smbus_write_byte_data(fd_, 0x19, 0x04) != 0 || // sample at 200 Hz
+		i2c_smbus_write_byte_data(fd_, 0x1b, GYRO_CONFIG) != 0 ||
+		i2c_smbus_write_byte_data(fd_, 0x1c, ACCEL_CONFIG) != 0)
+	{
+		disconnect();
+		return false;
 	}
+	std::this_thread::sleep_for(kWakeDelay);
+	// A reset can leave the I2C address responding while the sensor is back in sleep mode.
+	if (i2c_smbus_read_byte_data(fd_, 0x6b) != 0x00 ||
+		i2c_smbus_read_byte_data(fd_, 0x19) != 0x04)
+	{
+		disconnect();
+		return false;
+	}
+	return true;
+}
 
-	i2c_smbus_write_byte_data(f_dev, 0x6b, 0b00000000); //Take MPU6050 out of sleep mode - see Register Map
-
-	i2c_smbus_write_byte_data(f_dev, 0x1a, 0b00000011); //Set DLPF (low pass filter) to 44Hz (so no noise above 44Hz will pass through)
-
-	i2c_smbus_write_byte_data(f_dev, 0x19, 0b00000100); //Set sample rate divider (to 200Hz) - see Register Map
-
-	i2c_smbus_write_byte_data(f_dev, 0x1b, GYRO_CONFIG); //Configure gyroscope settings - see Register Map (see MPU6050.h for the GYRO_CONFIG parameter)
-
-	i2c_smbus_write_byte_data(f_dev, 0x1c, ACCEL_CONFIG); //Configure accelerometer settings - see Register Map (see MPU6050.h for the GYRO_CONFIG parameter)
-
-	//Set offsets to zero
-	i2c_smbus_write_byte_data(f_dev, 0x06, 0b00000000), i2c_smbus_write_byte_data(f_dev, 0x07, 0b00000000), i2c_smbus_write_byte_data(f_dev, 0x08, 0b00000000), i2c_smbus_write_byte_data(f_dev, 0x09, 0b00000000), i2c_smbus_write_byte_data(f_dev, 0x0A, 0b00000000), i2c_smbus_write_byte_data(f_dev, 0x0B, 0b00000000), i2c_smbus_write_byte_data(f_dev, 0x00, 0b10000001), i2c_smbus_write_byte_data(f_dev, 0x01, 0b00000001), i2c_smbus_write_byte_data(f_dev, 0x02, 0b10000001);
-
-	if (run_update_thread){
-		std::thread(&MPU6050::_update, this).detach(); //Create a seperate thread, for the update routine to run in the background, and detach it, allowing the program to continue
+void MPU6050::disconnect()
+{
+	if (fd_ >= 0) {
+		close(fd_);
+		fd_ = -1;
 	}
 }
 
-MPU6050::MPU6050(int8_t addr) : MPU6050(addr, true){}
-
-void MPU6050::getGyroRaw(float *roll, float *pitch, float *yaw) {
-	int16_t X = i2c_smbus_read_byte_data(f_dev, 0x43) << 8 | i2c_smbus_read_byte_data(f_dev, 0x44); //Read X registers
-	int16_t Y = i2c_smbus_read_byte_data(f_dev, 0x45) << 8 | i2c_smbus_read_byte_data(f_dev, 0x46); //Read Y registers
-	int16_t Z = i2c_smbus_read_byte_data(f_dev, 0x47) << 8 | i2c_smbus_read_byte_data(f_dev, 0x48); //Read Z registers
-	*roll = (float)X; //Roll on X axis
-	*pitch = (float)Y; //Pitch on Y axis
-	*yaw = (float)Z; //Yaw on Z axis
-}
-
-void MPU6050::getGyro(float *roll, float *pitch, float *yaw) {
-	getGyroRaw(roll, pitch, yaw); //Store raw values into variables
-	*roll = round((*roll - G_OFF_X) * 1000.0 / GYRO_SENS) / 1000.0; //Remove the offset and divide by the gyroscope sensetivity (use 1000 and round() to round the value to three decimal places)
-	*pitch = round((*pitch - G_OFF_Y) * 1000.0 / GYRO_SENS) / 1000.0;
-	*yaw = round((*yaw - G_OFF_Z) * 1000.0 / GYRO_SENS) / 1000.0;
-
-	// Convert deg/s to rad/s
-	*roll *= (M_PI / 180);
-	*pitch *= (M_PI / 180);
-	*yaw *= (M_PI / 180);
-}
-
-void MPU6050::getAccelRaw(float *x, float *y, float *z) {
-	int16_t X = i2c_smbus_read_byte_data(f_dev, 0x3b) << 8 | i2c_smbus_read_byte_data(f_dev, 0x3c); //Read X registers
-	int16_t Y = i2c_smbus_read_byte_data(f_dev, 0x3d) << 8 | i2c_smbus_read_byte_data(f_dev, 0x3e); //Read Y registers
-	int16_t Z = i2c_smbus_read_byte_data(f_dev, 0x3f) << 8 | i2c_smbus_read_byte_data(f_dev, 0x40); //Read Z registers
-	*x = (float)X;
-	*y = (float)Y;
-	*z = (float)Z;
-}
-
-void MPU6050::getAccel(float *x, float *y, float *z) {
-	getAccelRaw(x, y, z); //Store raw values into variables
-	*x = round((*x - A_OFF_X) * 1000.0 / ACCEL_SENS) / 1000.0; //Remove the offset and divide by the accelerometer sensetivity (use 1000 and round() to round the value to three decimal places)
-	*y = round((*y - A_OFF_Y) * 1000.0 / ACCEL_SENS) / 1000.0;
-	*z = round((*z - A_OFF_Z) * 1000.0 / ACCEL_SENS) / 1000.0;
-
-	// Convert g-unit to m/s^2
-	*x *= M_PER_SECS_SQUARED;
-	*y *= M_PER_SECS_SQUARED;
-	*z *= M_PER_SECS_SQUARED;
-}
-
-void MPU6050::getOffsets(float *ax_off, float *ay_off, float *az_off, float *gr_off, float *gp_off, float *gy_off) {
-	float gyro_off[3]; //Temporary storage
-	float accel_off[3];
-
-	*gr_off = 0, *gp_off = 0, *gy_off = 0; //Initialize the offsets to zero
-	*ax_off = 0, *ay_off = 0, *az_off = 0; //Initialize the offsets to zero
-
-	for (int i = 0; i < 10000; i++) { //Use loop to average offsets
-		getGyroRaw(&gyro_off[0], &gyro_off[1], &gyro_off[2]); //Raw gyroscope values
-		*gr_off = *gr_off + gyro_off[0], *gp_off = *gp_off + gyro_off[1], *gy_off = *gy_off + gyro_off[2]; //Add to sum
-
-		getAccelRaw(&accel_off[0], &accel_off[1], &accel_off[2]); //Raw accelerometer values
-		*ax_off = *ax_off + accel_off[0], *ay_off = *ay_off + accel_off[1], *az_off = *az_off + accel_off[2]; //Add to sum
+bool MPU6050::readRaw(Sample & raw)
+{
+	uint8_t start_register = 0x3b; // ACCEL_XOUT_H
+	uint8_t frame[14]; // accel XYZ, temperature, gyro XYZ
+	i2c_msg messages[] = {
+		{address_, 0, 1, &start_register},
+		{address_, I2C_M_RD, sizeof(frame), frame}
+	};
+	i2c_rdwr_ioctl_data transfer{messages, 2};
+	if (ioctl(fd_, I2C_RDWR, &transfer) != 2) {
+		return false;
 	}
-
-	*gr_off = *gr_off / 10000, *gp_off = *gp_off / 10000, *gy_off = *gy_off / 10000; //Divide by number of loops (to average)
-	*ax_off = *ax_off / 10000, *ay_off = *ay_off / 10000, *az_off = *az_off / 10000;
-
-	*az_off = *az_off - ACCEL_SENS; //Remove 1g from the value calculated to compensate for gravity)
+	if ((frame[0] == 0x00 || frame[0] == 0xff) &&
+		std::all_of(frame + 1, frame + sizeof(frame), [&](uint8_t byte) { return byte == frame[0]; }))
+	{
+		return false;
+	}
+	for (std::size_t axis = 0; axis < 3; ++axis) {
+		raw.accel[axis] = decodeWord(&frame[2 * axis]);
+		raw.gyro[axis] = decodeWord(&frame[8 + 2 * axis]);
+	}
+	return true;
 }
 
-// Get quaternion values from euler angles
-Quaternion MPU6050::getQuat(float *roll, float *pitch, float *yaw) {
-	Quaternion quat; // Temporary storage for quaternion
-
-	float cr = cos(*roll * 0.5);
-	float sr = sin(*roll * 0.5);
-	float cp = cos(*pitch * 0.5);
-	float sp = sin(*pitch * 0.5);
-	float cy = cos(*yaw * 0.5);
-	float sy = sin(*yaw * 0.5);
-
-	quat.x = sr * cp * cy - cr * sp * sy; 
-	quat.y = cr * sp * cy + sr * cp * sy; 
-	quat.z = cr * cp * sy - sr * sp * cy;
-	quat.w = cr * cp * cy + sr * sp * sy; 
-
-	return quat;
+bool MPU6050::getOffsets(Sample & offsets)
+{
+	// The offset tool owns the bus synchronously.
+	if (worker_.joinable() || (fd_ < 0 && !connect())) {
+		return false;
+	}
+	constexpr int sample_count = 10000;
+	Sample totals;
+	for (int i = 0; i < sample_count; ++i) {
+		Sample raw;
+		if (!readRaw(raw)) {
+			disconnect();
+			return false;
+		}
+		for (std::size_t axis = 0; axis < 3; ++axis) {
+			totals.accel[axis] += raw.accel[axis];
+			totals.gyro[axis] += raw.gyro[axis];
+		}
+	}
+	for (std::size_t axis = 0; axis < 3; ++axis) {
+		offsets.accel[axis] = totals.accel[axis] / sample_count;
+		offsets.gyro[axis] = totals.gyro[axis] / sample_count;
+	}
+	offsets.accel[2] -= ACCEL_SENS;
+	return true;
 }
 
-void MPU6050::getLatestGyro(float *roll, float *pitch, float *yaw) {
-	std::lock_guard<std::mutex> lock(_data_mutex);
-	*roll = _latest_gyro[0];
-	*pitch = _latest_gyro[1];
-	*yaw = _latest_gyro[2];
+Quaternion MPU6050::getQuat(const std::array<float, 3> & angles)
+{
+	const double cr = std::cos(angles[0] * 0.5);
+	const double sr = std::sin(angles[0] * 0.5);
+	const double cp = std::cos(angles[1] * 0.5);
+	const double sp = std::sin(angles[1] * 0.5);
+	const double cy = std::cos(angles[2] * 0.5);
+	const double sy = std::sin(angles[2] * 0.5);
+	return {
+		cr * cp * cy + sr * sp * sy,
+		sr * cp * cy - cr * sp * sy,
+		cr * sp * cy + sr * cp * sy,
+		cr * cp * sy - sr * sp * cy
+	};
 }
 
-void MPU6050::getLatestAccel(float *x, float *y, float *z) {
-	std::lock_guard<std::mutex> lock(_data_mutex);
-	*x = _latest_accel[0];
-	*y = _latest_accel[1];
-	*z = _latest_accel[2];
+bool MPU6050::getLatestSample(Sample & sample)
+{
+	std::lock_guard<std::mutex> lock(data_mutex_);
+	if (!valid_ || Clock::now() - latest_time_ > kMaxSampleAge) {
+		return false;
+	}
+	sample = latest_;
+	return true;
 }
 
-int MPU6050::getAngle(int axis, float *result) {
-	if (axis >= 0 && axis <= 2) { //Check that the axis is in the valid range
+void MPU6050::update()
+{
+	std::array<float, 3> filter_angles{}; // degrees
+	Clock::time_point previous_time{};
+	Clock::time_point raw_changed_at{};
+	Sample previous_raw;
+	bool have_raw = false;
+	bool have_previous = false;
+
+	while (running_) {
+		const bool connected = fd_ >= 0 || connect();
+		const auto sample_time = Clock::now();
+		Sample sample;
+		const bool valid_frame = connected && readRaw(sample);
+		if (valid_frame && (!have_raw || sample.accel != previous_raw.accel ||
+			sample.gyro != previous_raw.gyro))
 		{
-			std::lock_guard<std::mutex> lock(_data_mutex);
-			*result = _angle[axis]; //Get the result
+			previous_raw = sample;
+			raw_changed_at = sample_time;
+			have_raw = true;
+		}
+		if (!valid_frame || sample_time - raw_changed_at > kMaxUnchangedFrameAge) {
+			{
+				std::lock_guard<std::mutex> lock(data_mutex_);
+				valid_ = false;
+			}
+			have_previous = false;
+			disconnect();
+			std::this_thread::sleep_for(kReconnectDelay);
+			continue;
 		}
 
-		*result *= (M_PI / 180); // Convert from deg to rad
-		return 0;	
-	}
-	else {
-		std::cout << "ERR (MPU6050.cpp:getAngle()): 'axis' must be between 0 and 2 (for roll, pitch or yaw)\n"; //Print error message
-		*result = 0; //Set result to zero
-		return 1;
-	}
-}
-
-void MPU6050::_update() { //Main update function - runs continuously
-	clock_gettime(CLOCK_REALTIME, &start); //Read current time into start variable
-	auto next_wake = std::chrono::steady_clock::now();
-
-	while (1) { //Loop forever
-		getGyro(&gr, &gp, &gy); //Get the data from the sensors (I2C, outside the lock)
-		getAccel(&ax, &ay, &az);
-
-		std::unique_lock<std::mutex> lock(_data_mutex);
-		_latest_gyro[0] = gr, _latest_gyro[1] = gp, _latest_gyro[2] = gy;
-		_latest_accel[0] = ax, _latest_accel[1] = ay, _latest_accel[2] = az;
-
-		//X (roll) axis
-		_accel_angle[0] = atan2(az, ay) * RAD_T_DEG - 90.0; //Calculate the angle with z and y convert to degrees and subtract 90 degrees to rotate
-		_gyro_angle[0] = _angle[0] + gr*dt; //Use roll axis (X axis)
-
-		//Y (pitch) axis
-		_accel_angle[1] = atan2(az, ax) * RAD_T_DEG - 90.0; //Calculate the angle with z and x convert to degrees and subtract 90 degrees to rotate
-		_gyro_angle[1] = _angle[1] + gp*dt; //Use pitch axis (Y axis)
-
-		//Z (yaw) axis
-		if (calc_yaw) {
-			_gyro_angle[2] = _angle[2] + gy*dt; //Use yaw axis (Z axis)
+		for (std::size_t axis = 0; axis < 3; ++axis) {
+			const double accel_g = std::round((sample.accel[axis] - kAccelOffsets[axis]) *
+				1000.0 / ACCEL_SENS) / 1000.0;
+			const double gyro_deg = std::round((sample.gyro[axis] - kGyroOffsets[axis]) *
+				1000.0 / GYRO_SENS) / 1000.0;
+			sample.accel[axis] = accel_g * M_PER_SECS_SQUARED;
+			sample.gyro[axis] = gyro_deg / RAD_T_DEG;
 		}
 
-
-		if (_first_run) { //Set the gyroscope angle reference point if this is the first function run
-			for (int i = 0; i <= 1; i++) {
-				_gyro_angle[i] = _accel_angle[i]; //Start off with angle from accelerometer (absolute angle since gyroscope is relative)
-			}
-			_gyro_angle[2] = 0; //Set the yaw axis to zero (because the angle cannot be calculated with the accelerometer when vertical)
-			_first_run = 0;
+		const auto elapsed = sample_time - previous_time;
+		if (have_previous && elapsed > kMaxSampleAge) {
+			have_previous = false;
 		}
+		const float dt = have_previous ? std::chrono::duration<float>(elapsed).count() : 0;
+		const float accel_sum = std::abs(sample.accel[0]) + std::abs(sample.accel[1]) +
+			std::abs(sample.accel[2]);
+		const float gyro_sum = std::abs(sample.gyro[0]) + std::abs(sample.gyro[1]) +
+			std::abs(sample.gyro[2]);
 
-		float asum = abs(ax) + abs(ay) + abs(az); //Calculate the sum of the accelerations
-		float gsum = abs(gr) + abs(gp) + abs(gy); //Calculate the sum of the gyro readings
-
-		for (int i = 0; i <= 1; i++) { //Loop through roll and pitch axes
-			if (abs(_gyro_angle[i] - _accel_angle[i]) > 5) { //Correct for very large drift (or incorrect measurment of gyroscope by longer loop time)
-				_gyro_angle[i] = _accel_angle[i];
+		for (std::size_t axis = 0; axis < 2; ++axis) {
+			const float accel_angle = std::atan2(sample.accel[2], sample.accel[1 - axis]) *
+				RAD_T_DEG - 90.0;
+			float gyro_angle = have_previous ?
+				filter_angles[axis] + sample.gyro[axis] * dt : accel_angle;
+			if (std::abs(gyro_angle - accel_angle) > 5) {
+				gyro_angle = accel_angle;
 			}
-
-			//Create result from either complementary filter or directly from gyroscope or accelerometer depending on conditions
-			if (asum > 0.1 && asum < 3 && gsum > 0.3) { //Check that th movement is not very high (therefore providing inacurate angles)
-				_angle[i] = (1 - TAU)*(_gyro_angle[i]) + (TAU)*(_accel_angle[i]); //Calculate the angle using a complementary filter
-			}
-			else if (gsum > 0.3) { //Use the gyroscope angle if the acceleration is high
-				_angle[i] = _gyro_angle[i];
-			}
-			else if (gsum <= 0.3) { //Use accelerometer angle if not much movement
-				_angle[i] = _accel_angle[i];
+			if (gyro_sum <= 0.3) {
+				filter_angles[axis] = accel_angle;
+			} else if (accel_sum > 0.1 && accel_sum < 3) {
+				filter_angles[axis] = (1 - TAU) * gyro_angle + TAU * accel_angle;
+			} else {
+				filter_angles[axis] = gyro_angle;
 			}
 		}
-
-		//The yaw axis will not work with the accelerometer angle, so only use gyroscope angle
-		if (calc_yaw) { //Only calculate the angle when we want it to prevent large drift
-			_angle[2] = _gyro_angle[2];
-		}
-		else {
-			_angle[2] = 0;
-			_gyro_angle[2] = 0;
+		filter_angles[2] = calc_yaw_ && have_previous ?
+			filter_angles[2] + sample.gyro[2] * dt : 0;
+		for (std::size_t axis = 0; axis < 3; ++axis) {
+			sample.angles[axis] = filter_angles[axis] / RAD_T_DEG;
 		}
 
-		lock.unlock();
-
-		clock_gettime(CLOCK_REALTIME, &end); //Save time to end clock
-		dt = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9; //Calculate new dt
-		clock_gettime(CLOCK_REALTIME, &start); //Save time to start clock
-
-		// Fixed rate; if a cycle overran, restart the schedule instead of running back-to-back
-		next_wake += kUpdatePeriod;
-		const auto now = std::chrono::steady_clock::now();
-		if (next_wake < now) {
-			next_wake = now;
+		{
+			std::lock_guard<std::mutex> lock(data_mutex_);
+			latest_ = sample;
+			latest_time_ = sample_time;
+			valid_ = true;
 		}
-		std::this_thread::sleep_until(next_wake);
+		previous_time = sample_time;
+		have_previous = true;
+		std::this_thread::sleep_until(sample_time + kUpdatePeriod);
 	}
 }
-

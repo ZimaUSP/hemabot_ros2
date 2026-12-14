@@ -1,0 +1,35 @@
+[WARN] [1797254497.775641799] [controller_manager]: [Deprecated] Passing the robot description parameter directly to the control_manager node is deprecated. Use '~/robot_description' topic from 'robot_state_publisher' instead.
+[INFO] [1797254497.776589070] [resource_manager]: Loading hardware 'MPU6050' 
+[INFO] [1797254497.779992342] [resource_manager]: Initialize hardware 'MPU6050' 
+[INFO] [1797254497.780669541] [MPU6050Hardware]: Initializing...
+[INFO] [1797254497.780756022] [MPU6050Hardware]: Finished initialization
+[INFO] [1797254497.780806411] [resource_manager]: Successful initialization of hardware 'MPU6050'
+[INFO] [1797254497.781144501] [resource_manager]: 'configure' hardware 'MPU6050' 
+[INFO] [1797254497.781209426] [resource_manager]: Successful 'configure' of hardware 'MPU6050'
+[INFO] [1797254497.781245370] [resource_manager]: 'activate' hardware 'MPU6050' 
+[INFO] [1797254497.781273426] [MPU6050Hardware]: Starting controller ...
+[INFO] [1797254497.781303574] [resource_manager]: Successful 'activate' of hardware 'MPU6050'
+[INFO] [1797254497.803621510] [controller_manager]: update rate is 20 Hz
+[INFO] [1797254497.803759157] [controller_manager]: Spawning controller_manager RT thread with scheduler priority: 50
+[WARN] [1797254497.804108303] [controller_manager]: Could not enable FIFO RT scheduling policy: with error number <1>(Operation not permitted). See [https://control.ros.org/master/doc/ros2_control/controller_manager/doc/userdoc.html] for details on how to enable realtime scheduling.
+[WARN] [1797254497.804443078] [MPU6050Hardware]: MPU6050 has no fresh I2C sample at 0x68; suppressing IMU publication
+[INFO] [1797254497.854478005] [MPU6050Hardware]: MPU6050 I2C readings resumed at 0x68
+[INFO] [1797254498.786681428] [controller_manager]: Loading controller 'imu_broadcaster'
+[INFO] [1797254499.039326063] [controller_manager]: Configuring controller 'imu_broadcaster'
+[WARN] [1797254535.654525721] [MPU6050Hardware]: MPU6050 has no fresh I2C sample at 0x68; suppressing IMU publication
+[WARN] [1797254540.654597005] [MPU6050Hardware]: MPU6050 has no fresh I2C sample at 0x68; suppressing IMU publication
+[WARN] [1797254545.704522073] [MPU6050Hardware]: MPU6050 has no fresh I2C sample at 0x68; suppressing IMU publication
+[WARN] [1797254550.704580823] [MPU6050Hardware]: MPU6050 has no fresh I2C sample at 0x68; suppressing IMU publication
+[WARN] [1797254555.754482726] [MPU6050Hardware]: MPU6050 has no fresh I2C sample at 0x68; suppressing IMU publication
+[WARN] [1797254560.754496570] [MPU6050Hardware]: MPU6050 has no fresh I2C sample at 0x68; suppressing IMU publication
+[INFO] [1797254564.767768615] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797254564.768276241] [controller_manager]: Shutdown request received....
+[INFO] [1797254564.768559832] [controller_manager]: Shutting down all controllers in the controller manager.
+[INFO] [1797254564.768769293] [controller_manager]: Deactivating controller 'imu_broadcaster'
+[INFO] [1797254564.769031477] [controller_manager]: Shutting down controller 'imu_broadcaster'
+[INFO] [1797254564.769317419] [resource_manager]: 'deactivate' hardware 'MPU6050' 
+[INFO] [1797254564.769450640] [MPU6050Hardware]: Stopping Controller...
+[INFO] [1797254564.769572621] [resource_manager]: Successful 'deactivate' of hardware 'MPU6050'
+[INFO] [1797254564.769660528] [resource_manager]: 'shutdown' hardware 'MPU6050' 
+[INFO] [1797254564.769753323] [resource_manager]: Successful 'shutdown' of hardware 'MPU6050'
+[INFO] [1797254564.769836008] [controller_manager]: Shutting down the controller manager.

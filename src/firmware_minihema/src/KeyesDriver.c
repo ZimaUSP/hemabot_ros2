@@ -31,7 +31,7 @@ void Motor_Init(void)
     softPwmCreate(PINO_ENB, 0, 255);   
 }
 
-void Motor_Run(UBYTE motor, DIR dir, UWORD speed)
+UWORD Motor_Run(UBYTE motor, DIR dir, UWORD speed)
 {   
     int pwmSpeed; // softPwmWrite espera um inteiro
 
@@ -75,6 +75,7 @@ void Motor_Run(UBYTE motor, DIR dir, UWORD speed)
             bin2_value = 0;
         }
     }
+    return (UWORD)pwmSpeed;
 }
 
 void Motor_Stop(UBYTE motor)

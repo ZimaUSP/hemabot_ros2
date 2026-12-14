@@ -1,0 +1,3 @@
+imu: recebendo em imu_link
+odom: recebendo em base_footprint
+/home/hemabot/hemabot_ros2/yaw_imu_encoders_g87FtDU5/yaw_imu_encoders.csv | IMU 221 | odometria 221

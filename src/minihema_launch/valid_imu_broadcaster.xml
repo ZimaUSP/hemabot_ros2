@@ -1,0 +1,7 @@
+<library path="valid_imu_broadcaster">
+  <class name="minihema_launch/ValidImuBroadcaster"
+         type="minihema_launch::ValidImuBroadcaster"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>Publishes only valid IMU samples.</description>
+  </class>
+</library>

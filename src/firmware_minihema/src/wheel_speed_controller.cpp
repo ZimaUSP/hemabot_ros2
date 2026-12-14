@@ -12,6 +12,10 @@ namespace firmware_minihema
 namespace
 {
 
+constexpr double kReductionStart = 2.5;
+constexpr double kReductionEnd = 3.6;
+constexpr double kReductionRampWidth = 0.4;
+
 void require(bool condition, const std::string & message)
 {
   if (!condition)
@@ -74,6 +78,9 @@ WheelSpeedController::WheelSpeedController(
   require(is_non_negative(config.integral_limit), "integral_limit must be >= 0");
   require(std::isfinite(config.rads_per_tick) && config.rads_per_tick > 0.0, "rads_per_tick must be > 0");
   require(is_non_negative(config.spin_up_time), "spin_up_time must be >= 0");
+  require(is_non_negative(config.low_speed_feedforward_reduction) &&
+    config.low_speed_feedforward_reduction <= feedforward.duty_per_rad_s * kReductionRampWidth,
+    "low_speed_feedforward_reduction must keep the feedforward monotonic");
 }
 
 double WheelSpeedController::update(double target_speed, std::optional<double> measured_speed, double dt)
@@ -96,7 +103,11 @@ double WheelSpeedController::update(double target_speed, std::optional<double> m
 
   // Work with magnitudes along the commanded direction, so both directions share one code path.
   const double speed_reference = std::abs(target_speed);
-  const double feedforward = feedforward_.duty_for(speed_reference);
+  const double reduction_weight = std::clamp(
+    std::min(speed_reference - kReductionStart, kReductionEnd - speed_reference) /
+    kReductionRampWidth, 0.0, 1.0);
+  const double feedforward = feedforward_.duty_for(speed_reference) -
+    reduction_weight * config_.low_speed_feedforward_reduction;
 
   const bool has_measurement = measured_speed.has_value() && std::isfinite(*measured_speed);
   if (has_measurement)

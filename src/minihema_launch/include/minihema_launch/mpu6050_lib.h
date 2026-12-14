@@ -3,6 +3,8 @@
 //Copyright (c) 2019, Alex Mous
 //Licensed under the CC BY-NC SA 4.0
 
+#ifndef MINIHEMA_LAUNCH__MPU6050_LIB_H_
+#define MINIHEMA_LAUNCH__MPU6050_LIB_H_
 
 //-----------------------MODIFY THESE PARAMETERS-----------------------
 
@@ -26,33 +28,23 @@
 
 //Offsets - supply your own here (calculate offsets with getOffsets function)
 //    Gyroscope
-#define G_OFF_X 62
-#define G_OFF_Y 121
-#define G_OFF_Z -547
+#define G_OFF_X -57
+#define G_OFF_Y -370
+#define G_OFF_Z 28
 
 //     Accelerometer
-#define A_OFF_X 24298
-#define A_OFF_Y 23524
-#define A_OFF_Z -23148
+#define A_OFF_X 236
+#define A_OFF_Y -784
+#define A_OFF_Z -331
 
 //-----------------------END MODIFY THESE PARAMETERS-----------------------
 
-#include <iostream>
-#include <unistd.h>
-#include <fcntl.h>
-#include <sys/ioctl.h>
-#include <sys/types.h>
-#include <time.h>
-extern "C" {
-	#include <linux/i2c-dev.h>
-	#include <i2c/smbus.h>
-}
+#include <array>
+#include <atomic>
 #include <chrono>
-#include <cmath>
+#include <cstdint>
 #include <mutex>
 #include <thread>
-
-#define _POSIX_C_SOURCE 200809L //Used for calculating time
 
 #define TAU 0.05 //Complementary filter percentage
 #define RAD_T_DEG 57.29577951308 //Radians to degrees (180/PI)
@@ -95,47 +87,42 @@ struct Quaternion
 	double w, x, y, z;
 };
 
-class MPU6050 {
-	private:
-		void _update();
+class MPU6050
+{
+public:
+	struct Sample
+	{
+		std::array<float, 3> accel{};  // m/s²
+		std::array<float, 3> gyro{};   // rad/s
+		std::array<float, 3> angles{}; // rad
+	};
 
-		float _accel_angle[3];
-		float _gyro_angle[3];
-		float _angle[3]; //Store all angles (accel roll, accel pitch, accel yaw, gyro roll, gyro pitch, gyro yaw, comb roll, comb pitch comb yaw)
+	explicit MPU6050(uint8_t address, bool run_update_thread = true, bool calc_yaw = false);
+	~MPU6050();
 
-		float ax, ay, az, gr, gp, gy; //Temporary storage variables used in _update()
+	// Copies one fresh sample without performing I²C operations.
+	bool getLatestSample(Sample & sample);
+	bool getOffsets(Sample & offsets);
+	static Quaternion getQuat(const std::array<float, 3> & angles);
 
-		int MPU6050_addr;
-		int f_dev; //Device file
+private:
+	using Clock = std::chrono::steady_clock;
 
-		float dt; //Loop time (recalculated with each loop)
+	bool connect();
+	void disconnect();
+	bool readRaw(Sample & raw);
+	void update();
 
-		struct timespec start,end; //Create a time structure
-
-		bool _first_run = 1; //Variable for whether to set gyro angle to acceleration angle in compFilter
-
-		// Rate of the update thread. Without a pause it keeps the I2C bus permanently busy.
-		static constexpr std::chrono::milliseconds kUpdatePeriod{10};
-
-		// Guards the values the update thread shares with readers (angles and latest readings)
-		std::mutex _data_mutex;
-		float _latest_gyro[3] = {0, 0, 0};
-		float _latest_accel[3] = {0, 0, 0};
-	public:
-		MPU6050(int8_t addr);
-		MPU6050(int8_t addr, bool run_update_thread);
-		void getAccelRaw(float *x, float *y, float *z);
-		void getGyroRaw(float *roll, float *pitch, float *yaw);
-		void getAccel(float *x, float *y, float *z);
-		void getGyro(float *roll, float *pitch, float *yaw);
-		void getOffsets(float *ax_off, float *ay_off, float *az_off, float *gr_off, float *gp_off, float *gy_off);
-		Quaternion getQuat(float *roll, float *pitch, float *yaw);
-		int getAngle(int axis, float *result);
-
-		// Latest gyroscope (rad/s) and accelerometer (m/s^2) readings taken by the update thread.
-		// They do not access the I2C bus, so they never block: use these from the ros2_control loop.
-		void getLatestGyro(float *roll, float *pitch, float *yaw);
-		void getLatestAccel(float *x, float *y, float *z);
-		bool calc_yaw;
+	const uint8_t address_;
+	const bool calc_yaw_;
+	int fd_ = -1;
+	std::atomic<bool> running_{false};
+	std::thread worker_;
+	std::mutex data_mutex_;
+	Sample latest_{};
+	Clock::time_point latest_time_{};
+	bool valid_ = false;
 };
+
+#endif
 

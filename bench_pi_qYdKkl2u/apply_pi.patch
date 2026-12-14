@@ -1,0 +1,17 @@
+diff --git a/src/d_hospital_description/urdf/ros2_control.xacro b/src/d_hospital_description/urdf/ros2_control.xacro
+--- a/src/d_hospital_description/urdf/ros2_control.xacro
++++ b/src/d_hospital_description/urdf/ros2_control.xacro
+@@ -18,7 +18,7 @@
+-	  <param name='left_static_duty'>0.26</param>
+-	  <param name='left_duty_per_rad_s'>0.0883</param>
+-	  <param name='right_static_duty'>0.26</param>
+-	  <param name='right_duty_per_rad_s'>0.1042</param>
++	  <param name='left_static_duty'>0.029</param>
++	  <param name='left_duty_per_rad_s'>0.0240</param>
++	  <param name='right_static_duty'>0.055</param>
++	  <param name='right_duty_per_rad_s'>0.0235</param>
+ 	  <!-- PI feedback on wheel speed (duty per rad/s, duty per rad) -->
+-	  <param name='speed_kp'>0.3</param>
+-	  <param name='speed_ki'>2</param>
++	  <param name='speed_kp'>0.001</param>
++	  <param name='speed_ki'>0.0175</param>

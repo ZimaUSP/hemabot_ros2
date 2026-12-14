@@ -13,7 +13,13 @@
   <joint name="imu_joint" type="fixed">
     <parent link="base_link"/>
     <child link="imu_link"/>
-    <origin xyz="0.045 0 0.0175" rpy="0 0 0"/> 
+    <xacro:if value="$(arg sim_mode)">
+      <origin xyz="0.045 0 0.0175" rpy="0 0 0"/>
+    </xacro:if>
+    <xacro:unless value="$(arg sim_mode)">
+      <!-- Physical mounting: sensor X points back, Y left, and Z down. -->
+      <origin xyz="0.045 0 0.0175" rpy="0 ${pi} 0"/>
+    </xacro:unless>
   </joint>
 
  <gazebo reference="imu_link">

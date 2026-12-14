@@ -1,6 +1,7 @@
 #include "firmware_minihema/minihema_hardware.hpp"
 #include "firmware_minihema/PinPlannerRasp.h"
 
+#include <algorithm>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -100,6 +101,8 @@ void MinihemaHardware::load_config()
     auto & right_ff = config_.right_feedforward;
     right_ff.static_duty = double_param(params, "right_static_duty", right_ff.static_duty);
     right_ff.duty_per_rad_s = double_param(params, "right_duty_per_rad_s", right_ff.duty_per_rad_s);
+    config_.right_low_speed_feedforward_reduction = double_param(
+        params, "right_low_speed_feedforward_reduction", 0.0);
 
     auto & controller = config_.speed_controller;
     controller.kp = double_param(params, "speed_kp", controller.kp);
@@ -126,7 +129,9 @@ CallbackReturn MinihemaHardware::on_init(const hardware_interface::HardwareInfo 
         load_config();
         // The constructors validate feedforward and controller configuration
         left_speed_controller_ = WheelSpeedController(config_.left_feedforward, config_.speed_controller);
-        right_speed_controller_ = WheelSpeedController(config_.right_feedforward, config_.speed_controller);
+        auto right_controller = config_.speed_controller;
+        right_controller.low_speed_feedforward_reduction = config_.right_low_speed_feedforward_reduction;
+        right_speed_controller_ = WheelSpeedController(config_.right_feedforward, right_controller);
     }
     catch (const std::exception & error)
     {
@@ -147,6 +152,8 @@ CallbackReturn MinihemaHardware::on_init(const hardware_interface::HardwareInfo 
     RCLCPP_INFO(logger_, "Feedforward: left %.3f + %.4f*|w|, right %.3f + %.4f*|w| (duty, w in rad/s)",
         config_.left_feedforward.static_duty, config_.left_feedforward.duty_per_rad_s,
         config_.right_feedforward.static_duty, config_.right_feedforward.duty_per_rad_s);
+    RCLCPP_INFO(logger_, "Right low-speed feedforward reduction: %.4f duty (2.9 to 3.2 rad/s)",
+        config_.right_low_speed_feedforward_reduction);
     RCLCPP_INFO(logger_, "Reachable wheel speed: left %.2f rad/s, right %.2f rad/s "
         "(faster commands are scaled down keeping the left/right ratio)",
         max_wheel_speeds_.left, max_wheel_speeds_.right);
@@ -164,6 +171,29 @@ std::vector<hardware_interface::StateInterface> MinihemaHardware::export_state_i
     state_interfaces.emplace_back(hardware_interface::StateInterface(left_wheel_.name, hardware_interface::HW_IF_POSITION, &left_wheel_.position));
     state_interfaces.emplace_back(hardware_interface::StateInterface(right_wheel_.name, hardware_interface::HW_IF_VELOCITY, &right_wheel_.velocity));
     state_interfaces.emplace_back(hardware_interface::StateInterface(right_wheel_.name, hardware_interface::HW_IF_POSITION, &right_wheel_.position));
+
+    const auto add_telemetry = [&](const Wheel & wheel, WheelTelemetry & output) {
+        const auto joint = std::find_if(info_.joints.begin(), info_.joints.end(),
+            [&](const auto & info) { return info.name == wheel.name; });
+        if (joint == info_.joints.end())
+        {
+            return;
+        }
+        // Export only the optional state interfaces declared by the robot description.
+        const auto add_if_declared = [&](const char * name, double * value) {
+            if (std::any_of(joint->state_interfaces.begin(), joint->state_interfaces.end(),
+                [&](const auto & state) { return state.name == name; }))
+            {
+                state_interfaces.emplace_back(wheel.name, name, value);
+            }
+        };
+        add_if_declared("velocity_reference", &output.velocity_reference);
+        add_if_declared("pwm_count", &output.pwm_count);
+        add_if_declared("velocity_valid", &output.velocity_valid);
+        add_if_declared("actuation_stamp_s", &actuation_stamp_s_);
+    };
+    add_telemetry(left_wheel_, left_telemetry_);
+    add_telemetry(right_wheel_, right_telemetry_);
 
     return state_interfaces;
 }
@@ -235,6 +265,9 @@ CallbackReturn MinihemaHardware::on_deactivate(const rclcpp_lifecycle::State & /
 void MinihemaHardware::stop_motors()
 {
     set_motor_duties(0.0, 0.0);
+    left_telemetry_ = {};
+    right_telemetry_ = {};
+    actuation_stamp_s_ = 0.0;
     left_speed_controller_.reset();
     right_speed_controller_.reset();
     driving_ = false;
@@ -266,11 +299,13 @@ return_type MinihemaHardware::read(const rclcpp::Time & /*time*/, const rclcpp::
     // ao contrário de Δposição/dt, que com 12 pulsos/volta a 20 Hz varia em degraus de 10,47 rad/s
     left_wheel_.update(left_ticks, left_pulse_us, now_us, config_.velocity_timeout, config_.velocity_filter_alpha);
     right_wheel_.update(right_ticks, right_pulse_us, now_us, config_.velocity_timeout, config_.velocity_filter_alpha);
+    left_telemetry_.velocity_valid = left_wheel_.velocity_measured;
+    right_telemetry_.velocity_valid = right_wheel_.velocity_measured;
 
     return return_type::OK;
 }
 
-return_type MinihemaHardware::write(const rclcpp::Time & /*time*/, const rclcpp::Duration & period)
+return_type MinihemaHardware::write(const rclcpp::Time & time, const rclcpp::Duration & period)
 {
     const double dt = period.seconds();
 
@@ -298,7 +333,13 @@ return_type MinihemaHardware::write(const rclcpp::Time & /*time*/, const rclcpp:
             left_speed_controller_.integral(), right_speed_controller_.integral());
     }
 
-    set_motor_duties(left_duty, right_duty);
+    const auto pwm = set_motor_duties(left_duty, right_duty);
+    // Broadcasters see this actuation on the following cycle, alongside the next encoder sample.
+    left_telemetry_.velocity_reference = target.left;
+    right_telemetry_.velocity_reference = target.right;
+    left_telemetry_.pwm_count = pwm.left;
+    right_telemetry_.pwm_count = pwm.right;
+    actuation_stamp_s_ = time.seconds();
 
     return return_type::OK;
 }

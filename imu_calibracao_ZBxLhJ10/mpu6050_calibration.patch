@@ -1,0 +1,25 @@
+diff --git a/src/minihema_launch/include/minihema_launch/mpu6050_lib.h b/src/minihema_launch/include/minihema_launch/mpu6050_lib.h
+--- a/src/minihema_launch/include/minihema_launch/mpu6050_lib.h
++++ b/src/minihema_launch/include/minihema_launch/mpu6050_lib.h
+@@ -29,3 +29,3 @@
+-#define G_OFF_X 62
+-#define G_OFF_Y 121
+-#define G_OFF_Z -547
++#define G_OFF_X -57
++#define G_OFF_Y -370
++#define G_OFF_Z 28
+@@ -34,3 +34,3 @@
+-#define A_OFF_X 24298
+-#define A_OFF_Y 23524
+-#define A_OFF_Z -23148
++#define A_OFF_X 236
++#define A_OFF_Y -784
++#define A_OFF_Z -331
+diff --git a/src/minihema_launch/src/mpu6050_lib.cpp b/src/minihema_launch/src/mpu6050_lib.cpp
+--- a/src/minihema_launch/src/mpu6050_lib.cpp
++++ b/src/minihema_launch/src/mpu6050_lib.cpp
+@@ -36,2 +36,2 @@
+-	//Set offsets to zero
+-	i2c_smbus_write_byte_data(f_dev, 0x06, 0b00000000), i2c_smbus_write_byte_data(f_dev, 0x07, 0b00000000), i2c_smbus_write_byte_data(f_dev, 0x08, 0b00000000), i2c_smbus_write_byte_data(f_dev, 0x09, 0b00000000), i2c_smbus_write_byte_data(f_dev, 0x0A, 0b00000000), i2c_smbus_write_byte_data(f_dev, 0x0B, 0b00000000), i2c_smbus_write_byte_data(f_dev, 0x00, 0b10000001), i2c_smbus_write_byte_data(f_dev, 0x01, 0b00000001), i2c_smbus_write_byte_data(f_dev, 0x02, 0b10000001);
++	// Preserve the factory trim. Apply residual calibration offsets in software
++	// using the A_OFF_* and G_OFF_* constants.

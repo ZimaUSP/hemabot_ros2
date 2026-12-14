@@ -1,0 +1,80 @@
+[WARN] [1797018600.823305183] [controller_manager]: [Deprecated] Passing the robot description parameter directly to the control_manager node is deprecated. Use '~/robot_description' topic from 'robot_state_publisher' instead.
+[INFO] [1797018600.824841776] [resource_manager]: Loading hardware 'RealRobot' 
+[INFO] [1797018600.828219308] [resource_manager]: Initialize hardware 'RealRobot' 
+[INFO] [1797018600.828838903] [MinihemaHardware]: Initializing...
+[INFO] [1797018600.829082580] [MinihemaHardware]: Speed controller: kp=0.0010 ki=0.0175 integral_limit=0.250 max_duty=1.00 spin_up_time=0.20 s
+[INFO] [1797018600.829138287] [MinihemaHardware]: Feedforward: left 0.029 + 0.0240*|w|, right 0.055 + 0.0235*|w| (duty, w in rad/s)
+[INFO] [1797018600.829169964] [MinihemaHardware]: Reachable wheel speed: left 40.46 rad/s, right 40.21 rad/s (faster commands are scaled down keeping the left/right ratio)
+[INFO] [1797018600.829202048] [MinihemaHardware]: Velocity estimation: timeout = 0.500 s, filter alpha = 0.35
+[INFO] [1797018600.829249276] [resource_manager]: Successful initialization of hardware 'RealRobot'
+[INFO] [1797018600.829670146] [resource_manager]: 'configure' hardware 'RealRobot' 
+[INFO] [1797018600.829725632] [MinihemaHardware]: Configuring motors and encoders...
+[INFO] [1797018600.871417317] [MinihemaHardware]: Successfully configured motors and encoders!
+[INFO] [1797018600.871625429] [resource_manager]: Successful 'configure' of hardware 'RealRobot'
+[INFO] [1797018600.871684561] [resource_manager]: 'activate' hardware 'RealRobot' 
+[INFO] [1797018600.871717182] [MinihemaHardware]: Starting controller ...
+[INFO] [1797018600.871856571] [resource_manager]: Successful 'activate' of hardware 'RealRobot'
+[INFO] [1797018600.893014359] [controller_manager]: update rate is 20 Hz
+[INFO] [1797018600.893209141] [controller_manager]: Spawning controller_manager RT thread with scheduler priority: 50
+[WARN] [1797018600.893599019] [controller_manager]: Could not enable FIFO RT scheduling policy: with error number <1>(Operation not permitted). See [https://control.ros.org/master/doc/ros2_control/controller_manager/doc/userdoc.html] for details on how to enable realtime scheduling.
+[INFO] [1797018601.841204198] [controller_manager]: Loading controller 'bench_states'
+[INFO] [1797018601.996596223] [controller_manager]: Configuring controller 'bench_states'
+[INFO] [1797018601.996956221] [bench_states]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[INFO] [1797018603.642057591] [controller_manager]: Loading controller 'bench_wheels'
+[INFO] [1797018603.796009187] [controller_manager]: Configuring controller 'bench_wheels'
+[INFO] [1797018603.798520638] [bench_wheels]: configure successful
+[INFO] [1797018603.894360425] [bench_wheels]: activate successful
+[DEBUG] [1797018606.344192290] [MinihemaHardware]: Motors started (command L=6.50 R=6.50 rad/s)
+[DEBUG] [1797018606.344452778] [MinihemaHardware]: Target L=6.50 R=6.50 | Vel L=0.00 R=0.00 rad/s | Duty L=0.18 R=0.21 | Integral L=0.000 R=0.000
+[DEBUG] [1797018607.394129595] [MinihemaHardware]: Target L=6.50 R=6.50 | Vel L=8.39 R=7.67 rad/s | Duty L=0.19 R=0.21 | Integral L=0.006 R=0.004
+[DEBUG] [1797018608.394102384] [MinihemaHardware]: Target L=6.50 R=6.50 | Vel L=7.74 R=5.25 rad/s | Duty L=0.17 R=0.21 | Integral L=-0.010 R=0.004
+[DEBUG] [1797018609.394122486] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=6.53 R=6.69 rad/s | Duty L=0.12 R=0.16 | Integral L=-0.014 R=0.002
+[DEBUG] [1797018610.394134070] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=3.00 R=4.80 rad/s | Duty L=0.13 R=0.16 | Integral L=-0.007 R=-0.004
+[DEBUG] [1797018611.394087967] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=4.15 R=4.36 rad/s | Duty L=0.14 R=0.16 | Integral L=0.006 R=0.000
+[DEBUG] [1797018612.394147282] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=4.72 R=4.59 rad/s | Duty L=0.14 R=0.16 | Integral L=0.004 R=0.004
+[DEBUG] [1797018613.394122828] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=4.43 R=5.40 rad/s | Duty L=0.14 R=0.17 | Integral L=0.008 R=0.005
+[DEBUG] [1797018614.394119119] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=4.37 R=4.45 rad/s | Duty L=0.15 R=0.16 | Integral L=0.008 R=0.002
+[DEBUG] [1797018615.394123849] [MinihemaHardware]: Target L=5.50 R=5.50 | Vel L=6.18 R=5.66 rad/s | Duty L=0.16 R=0.19 | Integral L=0.005 R=0.007
+[DEBUG] [1797018616.394125165] [MinihemaHardware]: Target L=5.50 R=5.50 | Vel L=5.99 R=6.23 rad/s | Duty L=0.16 R=0.19 | Integral L=0.001 R=0.003
+[DEBUG] [1797018617.394130398] [MinihemaHardware]: Target L=5.50 R=5.50 | Vel L=5.54 R=4.52 rad/s | Duty L=0.16 R=0.19 | Integral L=0.001 R=0.001
+[DEBUG] [1797018618.394128991] [MinihemaHardware]: Target L=5.50 R=5.50 | Vel L=4.39 R=6.35 rad/s | Duty L=0.16 R=0.19 | Integral L=0.001 R=0.002
+[DEBUG] [1797018619.394157896] [MinihemaHardware]: Target L=5.50 R=5.50 | Vel L=5.40 R=5.97 rad/s | Duty L=0.16 R=0.19 | Integral L=0.004 R=0.002
+[DEBUG] [1797018620.394137532] [MinihemaHardware]: Target L=6.50 R=6.50 | Vel L=7.86 R=6.34 rad/s | Duty L=0.18 R=0.22 | Integral L=-0.000 R=0.010
+[DEBUG] [1797018621.394085845] [MinihemaHardware]: Target L=6.50 R=6.50 | Vel L=6.50 R=7.63 rad/s | Duty L=0.18 R=0.21 | Integral L=-0.004 R=0.002
+[DEBUG] [1797018622.394146759] [MinihemaHardware]: Target L=6.50 R=6.50 | Vel L=5.07 R=7.54 rad/s | Duty L=0.18 R=0.20 | Integral L=-0.002 R=-0.003
+[DEBUG] [1797018623.394121485] [MinihemaHardware]: Target L=6.50 R=6.50 | Vel L=6.51 R=6.00 rad/s | Duty L=0.18 R=0.21 | Integral L=-0.000 R=0.003
+[DEBUG] [1797018624.394128119] [MinihemaHardware]: Target L=6.50 R=6.50 | Vel L=7.18 R=6.61 rad/s | Duty L=0.18 R=0.21 | Integral L=-0.004 R=0.004
+[DEBUG] [1797018625.394106842] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=3.15 R=4.31 rad/s | Duty L=0.13 R=0.16 | Integral L=-0.005 R=-0.003
+[DEBUG] [1797018626.394122859] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=4.72 R=4.31 rad/s | Duty L=0.15 R=0.16 | Integral L=0.009 R=0.004
+[DEBUG] [1797018627.394112774] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=4.36 R=4.21 rad/s | Duty L=0.14 R=0.17 | Integral L=0.006 R=0.005
+[DEBUG] [1797018628.394111184] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=5.13 R=4.71 rad/s | Duty L=0.15 R=0.16 | Integral L=0.009 R=0.004
+[DEBUG] [1797018629.394111925] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=3.79 R=4.76 rad/s | Duty L=0.15 R=0.17 | Integral L=0.008 R=0.005
+[DEBUG] [1797018630.394112830] [MinihemaHardware]: Target L=5.50 R=5.50 | Vel L=6.41 R=5.20 rad/s | Duty L=0.17 R=0.19 | Integral L=0.009 R=0.010
+[DEBUG] [1797018631.394064983] [MinihemaHardware]: Target L=5.50 R=5.50 | Vel L=4.51 R=5.85 rad/s | Duty L=0.17 R=0.19 | Integral L=0.003 R=0.007
+[DEBUG] [1797018632.394128601] [MinihemaHardware]: Target L=5.50 R=5.50 | Vel L=5.56 R=5.30 rad/s | Duty L=0.16 R=0.19 | Integral L=0.000 R=0.003
+[DEBUG] [1797018633.394132111] [MinihemaHardware]: Target L=5.50 R=5.50 | Vel L=6.02 R=6.03 rad/s | Duty L=0.16 R=0.19 | Integral L=0.003 R=0.002
+[DEBUG] [1797018634.394094552] [MinihemaHardware]: Target L=5.50 R=5.50 | Vel L=4.70 R=4.94 rad/s | Duty L=0.17 R=0.18 | Integral L=0.004 R=-0.001
+[DEBUG] [1797018635.394126761] [MinihemaHardware]: Target L=6.50 R=6.50 | Vel L=6.93 R=7.23 rad/s | Duty L=0.19 R=0.21 | Integral L=0.002 R=0.004
+[DEBUG] [1797018636.394128071] [MinihemaHardware]: Target L=6.50 R=6.50 | Vel L=6.31 R=6.06 rad/s | Duty L=0.18 R=0.21 | Integral L=-0.001 R=0.004
+[DEBUG] [1797018637.394197348] [MinihemaHardware]: Target L=6.50 R=6.50 | Vel L=6.92 R=6.78 rad/s | Duty L=0.19 R=0.21 | Integral L=0.001 R=-0.001
+[DEBUG] [1797018638.394093219] [MinihemaHardware]: Target L=6.50 R=6.50 | Vel L=7.20 R=6.93 rad/s | Duty L=0.18 R=0.20 | Integral L=-0.001 R=-0.003
+[DEBUG] [1797018639.394128274] [MinihemaHardware]: Target L=6.50 R=6.50 | Vel L=6.67 R=6.63 rad/s | Duty L=0.18 R=0.20 | Integral L=-0.000 R=-0.004
+[DEBUG] [1797018640.394135251] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=3.78 R=3.60 rad/s | Duty L=0.14 R=0.15 | Integral L=-0.002 R=-0.008
+[DEBUG] [1797018641.394120240] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=3.75 R=3.59 rad/s | Duty L=0.15 R=0.16 | Integral L=0.009 R=-0.002
+[DEBUG] [1797018642.394122046] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=4.88 R=4.55 rad/s | Duty L=0.15 R=0.16 | Integral L=0.009 R=-0.000
+[DEBUG] [1797018643.394057366] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=4.12 R=4.76 rad/s | Duty L=0.15 R=0.16 | Integral L=0.012 R=-0.001
+[DEBUG] [1797018644.394130487] [MinihemaHardware]: Target L=4.50 R=4.50 | Vel L=4.05 R=3.76 rad/s | Duty L=0.15 R=0.16 | Integral L=0.016 R=0.002
+[DEBUG] [1797018644.744103920] [MinihemaHardware]: Motors stopped (command L=0.00 R=0.00 rad/s)
+[INFO] [1797018648.546883505] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797018648.547339731] [controller_manager]: Shutdown request received....
+[INFO] [1797018648.547615463] [controller_manager]: Shutting down all controllers in the controller manager.
+[INFO] [1797018648.547826339] [controller_manager]: Deactivating controller 'bench_states'
+[INFO] [1797018648.548113716] [controller_manager]: Shutting down controller 'bench_states'
+[INFO] [1797018648.548378265] [controller_manager]: Deactivating controller 'bench_wheels'
+[INFO] [1797018648.548581958] [controller_manager]: Shutting down controller 'bench_wheels'
+[INFO] [1797018648.548804979] [resource_manager]: 'deactivate' hardware 'RealRobot' 
+[INFO] [1797018648.548938781] [MinihemaHardware]: Stopping Controller... Halting hardware!
+[INFO] [1797018648.549074823] [resource_manager]: Successful 'deactivate' of hardware 'RealRobot'
+[INFO] [1797018648.549163562] [resource_manager]: 'shutdown' hardware 'RealRobot' 
+[INFO] [1797018648.549252615] [resource_manager]: Successful 'shutdown' of hardware 'RealRobot'
+[INFO] [1797018648.549334337] [controller_manager]: Shutting down the controller manager.

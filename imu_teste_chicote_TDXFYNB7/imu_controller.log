@@ -1,0 +1,29 @@
+[WARN] [1797255681.057338212] [controller_manager]: [Deprecated] Passing the robot description parameter directly to the control_manager node is deprecated. Use '~/robot_description' topic from 'robot_state_publisher' instead.
+[INFO] [1797255681.058371481] [resource_manager]: Loading hardware 'MPU6050' 
+[INFO] [1797255681.062957181] [resource_manager]: Initialize hardware 'MPU6050' 
+[INFO] [1797255681.063644952] [MPU6050Hardware]: Initializing...
+[INFO] [1797255681.063731729] [MPU6050Hardware]: Finished initialization
+[INFO] [1797255681.063785303] [resource_manager]: Successful initialization of hardware 'MPU6050'
+[INFO] [1797255681.064096652] [resource_manager]: 'configure' hardware 'MPU6050' 
+[INFO] [1797255681.064184522] [resource_manager]: Successful 'configure' of hardware 'MPU6050'
+[INFO] [1797255681.064223336] [resource_manager]: 'activate' hardware 'MPU6050' 
+[INFO] [1797255681.064251873] [MPU6050Hardware]: Starting controller ...
+[INFO] [1797255681.064282632] [resource_manager]: Successful 'activate' of hardware 'MPU6050'
+[INFO] [1797255681.097434671] [controller_manager]: update rate is 20 Hz
+[INFO] [1797255681.097608725] [controller_manager]: Spawning controller_manager RT thread with scheduler priority: 50
+[WARN] [1797255681.098020295] [controller_manager]: Could not enable FIFO RT scheduling policy: with error number <1>(Operation not permitted). See [https://control.ros.org/master/doc/ros2_control/controller_manager/doc/userdoc.html] for details on how to enable realtime scheduling.
+[WARN] [1797255681.098509217] [MPU6050Hardware]: MPU6050 has no fresh I2C sample at 0x68; suppressing IMU publication
+[INFO] [1797255681.148500365] [MPU6050Hardware]: MPU6050 I2C readings resumed at 0x68
+[INFO] [1797255682.577661057] [controller_manager]: Loading controller 'imu_broadcaster'
+[INFO] [1797255682.747177144] [controller_manager]: Configuring controller 'imu_broadcaster'
+[INFO] [1797255763.450700828] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797255763.450962974] [controller_manager]: Shutdown request received....
+[INFO] [1797255763.451101769] [controller_manager]: Shutting down all controllers in the controller manager.
+[INFO] [1797255763.451195824] [controller_manager]: Deactivating controller 'imu_broadcaster'
+[INFO] [1797255763.451300860] [controller_manager]: Shutting down controller 'imu_broadcaster'
+[INFO] [1797255763.451432266] [resource_manager]: 'deactivate' hardware 'MPU6050' 
+[INFO] [1797255763.451499914] [MPU6050Hardware]: Stopping Controller...
+[INFO] [1797255763.451543654] [resource_manager]: Successful 'deactivate' of hardware 'MPU6050'
+[INFO] [1797255763.451575673] [resource_manager]: 'shutdown' hardware 'MPU6050' 
+[INFO] [1797255763.451605784] [resource_manager]: Successful 'shutdown' of hardware 'MPU6050'
+[INFO] [1797255763.451634839] [controller_manager]: Shutting down the controller manager.

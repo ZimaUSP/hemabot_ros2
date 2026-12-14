@@ -1,0 +1,7 @@
+phase,event,stamp_ns,cmd_linear_m_s,cmd_angular_rad_s
+repouso_inicial,start,1797265554412298528,0.0,0.0
+repouso_inicial,end,1797265558414624039,0.0,0.0
+curva_2,start,1797265558415323708,-0.15,-0.3
+curva_2,end,1797265560117671542,-0.15,-0.3
+repouso_final,start,1797265560117982484,0.0,0.0
+repouso_final,end,1797265562619482503,0.0,0.0

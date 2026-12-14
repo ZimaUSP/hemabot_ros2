@@ -43,6 +43,7 @@ class MinihemaHardware : public hardware_interface::SystemInterface
 
     MotorFeedforward left_feedforward{0.26, 0.0883};
     MotorFeedforward right_feedforward{0.26, 0.1042};
+    double right_low_speed_feedforward_reduction = 0.0;
     // kp, ki, integral_limit, max_duty, rads_per_tick (derived from enc_ticks_per_rev), spin_up_time
     WheelSpeedControllerConfig speed_controller{0.06, 0.15, 0.25, 1.0, 0.0, 0.2};
 
@@ -81,6 +82,17 @@ class MinihemaHardware : public hardware_interface::SystemInterface
 
     Wheel left_wheel_;
     Wheel right_wheel_;
+
+    struct WheelTelemetry
+    {
+        double velocity_reference = 0.0;
+        double pwm_count = 0.0;
+        double velocity_valid = 0.0;
+    };
+
+    WheelTelemetry left_telemetry_;
+    WheelTelemetry right_telemetry_;
+    double actuation_stamp_s_ = 0.0;
 
     WheelSpeedController left_speed_controller_;
     WheelSpeedController right_speed_controller_;

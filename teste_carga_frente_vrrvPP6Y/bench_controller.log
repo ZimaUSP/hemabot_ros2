@@ -1,0 +1,52 @@
+[WARN] [1797019554.004019380] [controller_manager]: [Deprecated] Passing the robot description parameter directly to the control_manager node is deprecated. Use '~/robot_description' topic from 'robot_state_publisher' instead.
+[INFO] [1797019554.005088446] [resource_manager]: Loading hardware 'RealRobot' 
+[INFO] [1797019554.007913771] [resource_manager]: Initialize hardware 'RealRobot' 
+[INFO] [1797019554.008554118] [MinihemaHardware]: Initializing...
+[INFO] [1797019554.008805520] [MinihemaHardware]: Speed controller: kp=0.0010 ki=0.0175 integral_limit=0.250 max_duty=0.74 spin_up_time=0.20 s
+[INFO] [1797019554.008865255] [MinihemaHardware]: Feedforward: left 0.480 + 0.0300*|w|, right 0.520 + 0.0300*|w| (duty, w in rad/s)
+[INFO] [1797019554.008897289] [MinihemaHardware]: Reachable wheel speed: left 8.67 rad/s, right 7.33 rad/s (faster commands are scaled down keeping the left/right ratio)
+[INFO] [1797019554.008926805] [MinihemaHardware]: Velocity estimation: timeout = 0.500 s, filter alpha = 0.35
+[INFO] [1797019554.008977319] [resource_manager]: Successful initialization of hardware 'RealRobot'
+[INFO] [1797019554.009437368] [resource_manager]: 'configure' hardware 'RealRobot' 
+[INFO] [1797019554.009515786] [MinihemaHardware]: Configuring motors and encoders...
+[INFO] [1797019554.051243822] [MinihemaHardware]: Successfully configured motors and encoders!
+[INFO] [1797019554.051426805] [resource_manager]: Successful 'configure' of hardware 'RealRobot'
+[INFO] [1797019554.051485799] [resource_manager]: 'activate' hardware 'RealRobot' 
+[INFO] [1797019554.051517185] [MinihemaHardware]: Starting controller ...
+[INFO] [1797019554.051650728] [resource_manager]: Successful 'activate' of hardware 'RealRobot'
+[INFO] [1797019554.073857684] [controller_manager]: update rate is 20 Hz
+[INFO] [1797019554.074112178] [controller_manager]: Spawning controller_manager RT thread with scheduler priority: 50
+[WARN] [1797019554.087196219] [controller_manager]: Could not enable FIFO RT scheduling policy: with error number <1>(Operation not permitted). See [https://control.ros.org/master/doc/ros2_control/controller_manager/doc/userdoc.html] for details on how to enable realtime scheduling.
+[INFO] [1797019555.009192615] [controller_manager]: Loading controller 'bench_states'
+[INFO] [1797019555.137116299] [controller_manager]: Configuring controller 'bench_states'
+[INFO] [1797019555.137481598] [bench_states]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[INFO] [1797019556.763502428] [controller_manager]: Loading controller 'bench_wheels'
+[INFO] [1797019556.886367537] [controller_manager]: Configuring controller 'bench_wheels'
+[INFO] [1797019556.888849117] [bench_wheels]: configure successful
+[INFO] [1797019556.987925548] [bench_wheels]: activate successful
+[DEBUG] [1797019559.437833920] [MinihemaHardware]: Motors started (command L=-4.50 R=-4.50 rad/s)
+[DEBUG] [1797019559.438106394] [MinihemaHardware]: Target L=-4.50 R=-4.50 | Vel L=0.00 R=0.00 rad/s | Duty L=-0.61 R=-0.66 | Integral L=0.000 R=0.000
+[DEBUG] [1797019560.487731889] [MinihemaHardware]: Target L=-4.50 R=-4.50 | Vel L=-4.17 R=-6.03 rad/s | Duty L=-0.61 R=-0.64 | Integral L=-0.010 R=-0.017
+[DEBUG] [1797019561.487727569] [MinihemaHardware]: Target L=-4.50 R=-4.50 | Vel L=-3.86 R=-3.48 rad/s | Duty L=-0.62 R=-0.64 | Integral L=-0.001 R=-0.017
+[DEBUG] [1797019562.487726340] [MinihemaHardware]: Target L=-4.50 R=-4.50 | Vel L=-3.83 R=-5.27 rad/s | Duty L=-0.62 R=-0.64 | Integral L=0.008 R=-0.015
+[DEBUG] [1797019563.487697665] [MinihemaHardware]: Target L=-5.50 R=-5.50 | Vel L=-5.13 R=-5.80 rad/s | Duty L=-0.65 R=-0.63 | Integral L=0.001 R=-0.050
+[DEBUG] [1797019564.487725094] [MinihemaHardware]: Target L=-5.50 R=-5.50 | Vel L=-4.30 R=-4.50 rad/s | Duty L=-0.65 R=-0.64 | Integral L=0.002 R=-0.048
+[DEBUG] [1797019565.487759594] [MinihemaHardware]: Target L=-5.50 R=-5.50 | Vel L=-5.54 R=-5.46 rad/s | Duty L=-0.66 R=-0.64 | Integral L=0.011 R=-0.047
+[DEBUG] [1797019566.487748438] [MinihemaHardware]: Target L=-5.50 R=-5.50 | Vel L=-5.01 R=-6.58 rad/s | Duty L=-0.66 R=-0.63 | Integral L=0.015 R=-0.055
+[DEBUG] [1797019567.537768233] [MinihemaHardware]: Target L=-6.50 R=-6.50 | Vel L=-6.57 R=-6.80 rad/s | Duty L=-0.71 R=-0.67 | Integral L=0.032 R=-0.047
+[DEBUG] [1797019568.587729004] [MinihemaHardware]: Target L=-6.50 R=-6.50 | Vel L=-6.91 R=-7.05 rad/s | Duty L=-0.72 R=-0.67 | Integral L=0.044 R=-0.044
+[DEBUG] [1797019569.637732922] [MinihemaHardware]: Target L=-6.50 R=-6.50 | Vel L=-4.84 R=-6.19 rad/s | Duty L=-0.73 R=-0.68 | Integral L=0.057 R=-0.032
+[DEBUG] [1797019570.687763828] [MinihemaHardware]: Motors stopped (command L=0.00 R=0.00 rad/s)
+[INFO] [1797019574.490513274] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797019574.490986405] [controller_manager]: Shutdown request received....
+[INFO] [1797019574.491295984] [controller_manager]: Shutting down all controllers in the controller manager.
+[INFO] [1797019574.491512003] [controller_manager]: Deactivating controller 'bench_states'
+[INFO] [1797019574.491801055] [controller_manager]: Shutting down controller 'bench_states'
+[INFO] [1797019574.492073691] [controller_manager]: Deactivating controller 'bench_wheels'
+[INFO] [1797019574.492284320] [controller_manager]: Shutting down controller 'bench_wheels'
+[INFO] [1797019574.492507268] [resource_manager]: 'deactivate' hardware 'RealRobot' 
+[INFO] [1797019574.492640456] [MinihemaHardware]: Stopping Controller... Halting hardware!
+[INFO] [1797019574.492774199] [resource_manager]: Successful 'deactivate' of hardware 'RealRobot'
+[INFO] [1797019574.492864164] [resource_manager]: 'shutdown' hardware 'RealRobot' 
+[INFO] [1797019574.492957075] [resource_manager]: Successful 'shutdown' of hardware 'RealRobot'
+[INFO] [1797019574.493040926] [controller_manager]: Shutting down the controller manager.

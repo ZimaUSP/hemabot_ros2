@@ -60,6 +60,8 @@ struct WheelSpeedControllerConfig
   double rads_per_tick = 0.0;
   /// Time the motor takes to get from rest to speed, before which pulses cannot be expected.
   double spin_up_time = 0.2;
+  /// Duty reduction at 2.9–3.2 rad/s, tapered to zero at 2.5 and 3.6 rad/s.
+  double low_speed_feedforward_reduction = 0.0;
 };
 
 /**

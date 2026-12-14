@@ -1,0 +1,13 @@
+diff --git a/src/d_hospital_description/urdf/ros2_control.xacro b/src/d_hospital_description/urdf/ros2_control.xacro
+--- a/src/d_hospital_description/urdf/ros2_control.xacro
++++ b/src/d_hospital_description/urdf/ros2_control.xacro
+@@ -13,3 +13,3 @@
+ 	  <param name='velocity_timeout'>0.5</param>
+-	  <param name='velocity_filter_alpha'>0.5</param>
++	  <param name='velocity_filter_alpha'>0.35</param>
+ 	  <!-- Feedforward per motor: duty = static_duty + duty_per_rad_s * |speed| (duty in 0..1).
+@@ -24,3 +24,3 @@
+ 	  <param name='speed_ki'>0.0175</param>
+-	  <param name='speed_integral_limit'>100</param>
++	  <param name='speed_integral_limit'>0.25</param>
+ 	  <param name='max_duty'>1.0</param>

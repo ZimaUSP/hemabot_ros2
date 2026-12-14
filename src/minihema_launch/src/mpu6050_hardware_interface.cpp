@@ -3,9 +3,6 @@
 namespace minihema_launch
 {
 
-// Initialize MPU6050 device
-MPU6050 device(0x68); 
-
 MPU6050Hardware::MPU6050Hardware()
 	: logger_(rclcpp::get_logger("MPU6050Hardware"))
 {}
@@ -58,34 +55,32 @@ CallbackReturn MPU6050Hardware::on_deactivate(const rclcpp_lifecycle::State & /*
 	return CallbackReturn::SUCCESS;
 }
 
-return_type MPU6050Hardware::read(const rclcpp::Time & /*time*/, const rclcpp::Duration & period)
+return_type MPU6050Hardware::read(const rclcpp::Time &, const rclcpp::Duration &)
 {
-	// Obtain current euler angles
-	device.getAngle(0, &euler_angles[0]);
-	device.getAngle(1, &euler_angles[1]);
-	device.getAngle(2, &euler_angles[2]);
+	MPU6050::Sample sample;
+	if (!device_.getLatestSample(sample)) {
+		orientation = {kInvalid, kInvalid, kInvalid, kInvalid};
+		angular_vel_x = angular_vel_y = angular_vel_z = kInvalid;
+		linear_accel_x = linear_accel_y = linear_accel_z = kInvalid;
+		imu_unavailable_ = true;
+		RCLCPP_WARN_THROTTLE(logger_, steady_clock_, 5000,
+			"MPU6050 has no fresh I2C sample at 0x68; suppressing IMU publication");
+		return return_type::OK;
+	}
+	if (imu_unavailable_) {
+		RCLCPP_INFO(logger_, "MPU6050 I2C readings resumed at 0x68");
+		imu_unavailable_ = false;
+	}
 
-	// Obtain current quaternion from euler angles
-	quat = device.getQuat(&euler_angles[0], &euler_angles[1], &euler_angles[2]);
-
-	// Latest gyroscope and accelerometer values cached by the MPU6050 update thread. Reading the
-	// sensor here would put blocking I2C transfers in the control loop, which also drives the motors.
-	device.getLatestGyro(&gyro_values[0], &gyro_values[1], &gyro_values[2]);
-	device.getLatestAccel(&accel_values[0], &accel_values[1], &accel_values[2]);
-
-	// Assign values to the state interfaces
-	// Orientation, angular velocity and linear acceleration conform the East North Up (ENU) coordinate frame
-	// convention (https://www.ros.org/reps/rep-0103.html) required by the robot_localization package
-	orientation.x = quat.y;
-	orientation.y = quat.x;
-	orientation.z = quat.z;
-	orientation.w = quat.w;
-	angular_vel_x = (double)gyro_values[1];	
-	angular_vel_y = (double)gyro_values[0];	
-	angular_vel_z = (double)gyro_values[2];	
-	linear_accel_x = (double)accel_values[1];
-	linear_accel_y = (double)accel_values[0];
-	linear_accel_z = (double)accel_values[2];
+	// Publish in the native sensor frame. The IMU's mounting rotation is in imu_joint.
+	// The ROS broadcaster marks the orientation field unavailable through its covariance.
+	orientation = {1.0, 0.0, 0.0, 0.0};
+	angular_vel_x = sample.gyro[0];
+	angular_vel_y = sample.gyro[1];
+	angular_vel_z = sample.gyro[2];
+	linear_accel_x = sample.accel[0];
+	linear_accel_y = sample.accel[1];
+	linear_accel_z = sample.accel[2];
 
 	return return_type::OK;
 }

@@ -1,0 +1,61 @@
+[WARN] [1797256906.547051428] [controller_manager]: [Deprecated] Passing the robot description parameter directly to the control_manager node is deprecated. Use '~/robot_description' topic from 'robot_state_publisher' instead.
+[INFO] [1797256906.548763925] [resource_manager]: Loading hardware 'RealRobot' 
+[INFO] [1797256906.551612888] [resource_manager]: Initialize hardware 'RealRobot' 
+[INFO] [1797256906.552666856] [MinihemaHardware]: Initializing...
+[INFO] [1797256906.552971852] [MinihemaHardware]: Speed controller: kp=0.0010 ki=0.0175 integral_limit=0.250 max_duty=1.00 spin_up_time=0.20 s
+[INFO] [1797256906.553045499] [MinihemaHardware]: Feedforward: left 0.260 + 0.0780*|w|, right 0.260 + 0.0740*|w| (duty, w in rad/s)
+[INFO] [1797256906.553079092] [MinihemaHardware]: Reachable wheel speed: left 9.49 rad/s, right 10.00 rad/s (faster commands are scaled down keeping the left/right ratio)
+[INFO] [1797256906.553111332] [MinihemaHardware]: Velocity estimation: timeout = 0.500 s, filter alpha = 0.35
+[INFO] [1797256906.553167535] [resource_manager]: Successful initialization of hardware 'RealRobot'
+[INFO] [1797256906.553531475] [resource_manager]: Loading hardware 'MPU6050' 
+[INFO] [1797256906.557466795] [resource_manager]: Initialize hardware 'MPU6050' 
+[INFO] [1797256906.558132897] [MPU6050Hardware]: Initializing...
+[INFO] [1797256906.558217192] [MPU6050Hardware]: Finished initialization
+[INFO] [1797256906.558263562] [resource_manager]: Successful initialization of hardware 'MPU6050'
+[INFO] [1797256906.558721371] [resource_manager]: 'configure' hardware 'MPU6050' 
+[INFO] [1797256906.558804888] [resource_manager]: Successful 'configure' of hardware 'MPU6050'
+[INFO] [1797256906.558840758] [resource_manager]: 'activate' hardware 'MPU6050' 
+[INFO] [1797256906.558870480] [MPU6050Hardware]: Starting controller ...
+[INFO] [1797256906.558900869] [resource_manager]: Successful 'activate' of hardware 'MPU6050'
+[INFO] [1797256906.558938590] [resource_manager]: 'configure' hardware 'RealRobot' 
+[INFO] [1797256906.558974423] [MinihemaHardware]: Configuring motors and encoders...
+[INFO] [1797256906.602510586] [MinihemaHardware]: Successfully configured motors and encoders!
+[INFO] [1797256906.602695824] [resource_manager]: Successful 'configure' of hardware 'RealRobot'
+[INFO] [1797256906.602761398] [resource_manager]: 'activate' hardware 'RealRobot' 
+[INFO] [1797256906.602795268] [MinihemaHardware]: Starting controller ...
+[INFO] [1797256906.602947247] [resource_manager]: Successful 'activate' of hardware 'RealRobot'
+[INFO] [1797256906.633251376] [controller_manager]: update rate is 20 Hz
+[INFO] [1797256906.633477707] [controller_manager]: Spawning controller_manager RT thread with scheduler priority: 50
+[WARN] [1797256906.633901386] [controller_manager]: Could not enable FIFO RT scheduling policy: with error number <1>(Operation not permitted). See [https://control.ros.org/master/doc/ros2_control/controller_manager/doc/userdoc.html] for details on how to enable realtime scheduling.
+[INFO] [1797256910.186233999] [controller_manager]: Loading controller 'imu_broadcaster'
+[INFO] [1797256910.242258373] [controller_manager]: Configuring controller 'imu_broadcaster'
+[INFO] [1797256911.900506627] [controller_manager]: Loading controller 'joint_broadcaster'
+[INFO] [1797256912.030664904] [controller_manager]: Configuring controller 'joint_broadcaster'
+[INFO] [1797256912.030969308] [joint_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[INFO] [1797256916.271596969] [controller_manager]: Loading controller 'diff_controller'
+[INFO] [1797256916.342728839] [controller_manager]: Configuring controller 'diff_controller'
+[DEBUG] [1797256919.634801527] [MinihemaHardware]: Motors started (command L=-3.00 R=-3.00 rad/s)
+[DEBUG] [1797256919.635044413] [MinihemaHardware]: Target L=-3.00 R=-3.00 | Vel L=0.00 R=0.00 rad/s | Duty L=-0.49 R=-0.48 | Integral L=0.000 R=0.000
+[DEBUG] [1797256920.684426988] [MinihemaHardware]: Target L=-3.00 R=-3.00 | Vel L=-2.98 R=-2.01 rad/s | Duty L=-0.50 R=-0.48 | Integral L=0.001 R=-0.001
+[DEBUG] [1797256921.684430497] [MinihemaHardware]: Target L=-3.00 R=-3.00 | Vel L=-3.53 R=-3.13 rad/s | Duty L=-0.49 R=-0.49 | Integral L=-0.002 R=0.004
+[DEBUG] [1797256922.584585562] [MinihemaHardware]: Motors stopped (command L=0.00 R=0.00 rad/s)
+[INFO] [1797256924.836290846] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797256924.836530584] [controller_manager]: Shutdown request received....
+[INFO] [1797256924.836662768] [controller_manager]: Shutting down all controllers in the controller manager.
+[INFO] [1797256924.836771414] [controller_manager]: Deactivating controller 'imu_broadcaster'
+[INFO] [1797256924.836881691] [controller_manager]: Shutting down controller 'imu_broadcaster'
+[INFO] [1797256924.836999356] [controller_manager]: Deactivating controller 'joint_broadcaster'
+[INFO] [1797256924.837096947] [controller_manager]: Shutting down controller 'joint_broadcaster'
+[INFO] [1797256924.837199687] [controller_manager]: Deactivating controller 'diff_controller'
+[INFO] [1797256924.837297611] [controller_manager]: Shutting down controller 'diff_controller'
+[INFO] [1797256924.837392814] [resource_manager]: 'deactivate' hardware 'MPU6050' 
+[INFO] [1797256924.837457943] [MPU6050Hardware]: Stopping Controller...
+[INFO] [1797256924.837501850] [resource_manager]: Successful 'deactivate' of hardware 'MPU6050'
+[INFO] [1797256924.837530645] [resource_manager]: 'shutdown' hardware 'MPU6050' 
+[INFO] [1797256924.837560460] [resource_manager]: Successful 'shutdown' of hardware 'MPU6050'
+[INFO] [1797256924.837595904] [resource_manager]: 'deactivate' hardware 'RealRobot' 
+[INFO] [1797256924.837628978] [MinihemaHardware]: Stopping Controller... Halting hardware!
+[INFO] [1797256924.837666125] [resource_manager]: Successful 'deactivate' of hardware 'RealRobot'
+[INFO] [1797256924.837694829] [resource_manager]: 'shutdown' hardware 'RealRobot' 
+[INFO] [1797256924.837725217] [resource_manager]: Successful 'shutdown' of hardware 'RealRobot'
+[INFO] [1797256924.837753587] [controller_manager]: Shutting down the controller manager.

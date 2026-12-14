@@ -9,6 +9,9 @@ set(THIS_PACKAGE_INCLUDE_DEPENDS
 )
 
 find_package(ament_cmake REQUIRED)
+find_package(controller_interface REQUIRED)
+find_package(imu_sensor_broadcaster REQUIRED)
+find_package(Threads REQUIRED)
 foreach(Dependency IN ITEMS ${THIS_PACKAGE_INCLUDE_DEPENDS})
   find_package(${Dependency} REQUIRED)
 endforeach()
@@ -24,10 +27,14 @@ target_include_directories(mpu6050_hardware_interface PRIVATE	include)
 ament_target_dependencies(mpu6050_hardware_interface ${THIS_PACKAGE_INCLUDE_DEPENDS})
 
 # Link i2c library to mpu6050_hardware_interface target
-target_link_libraries(mpu6050_hardware_interface i2c)
+target_link_libraries(mpu6050_hardware_interface i2c Threads::Threads)
 
 # Export hardware plugin
 pluginlib_export_plugin_description_file(hardware_interface mpu6050_hardware.xml)
+
+add_library(valid_imu_broadcaster SHARED src/valid_imu_broadcaster.cpp)
+ament_target_dependencies(valid_imu_broadcaster controller_interface imu_sensor_broadcaster pluginlib)
+pluginlib_export_plugin_description_file(controller_interface valid_imu_broadcaster.xml)
 
 # INSTALL
 install(
@@ -36,7 +43,7 @@ install(
 )
 
 install(
-  TARGETS mpu6050_hardware_interface
+  TARGETS mpu6050_hardware_interface valid_imu_broadcaster
   DESTINATION share/${PROJECT_NAME}
   RUNTIME DESTINATION lib
   LIBRARY DESTINATION lib/${PROJECT_NAME}
@@ -46,6 +53,8 @@ install(
   DIRECTORY config launch
   DESTINATION share/${PROJECT_NAME}
 )
+
+install(PROGRAMS scripts/record_yaw_comparison.py scripts/observe_yaw_correction.py scripts/apply_yaw_correction.py DESTINATION lib/${PROJECT_NAME})
 
 # EXPORTS
 ament_export_libraries(mpu6050_hardware_interface)
@@ -64,7 +73,7 @@ install(TARGETS
 )
 
 # Link i2c to mpu6050_offsets and mpu6050_covariances targets
-target_link_libraries(mpu6050_offsets i2c)
-target_link_libraries(mpu6050_covariances i2c)
+target_link_libraries(mpu6050_offsets i2c Threads::Threads)
+target_link_libraries(mpu6050_covariances i2c Threads::Threads)
 
 ament_package()
