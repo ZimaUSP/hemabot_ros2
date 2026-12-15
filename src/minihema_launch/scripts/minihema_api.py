@@ -133,7 +133,7 @@ async def start_slam():
             "source /opt/ros/humble/setup.bash && "
             "source /home/hemabot/hemabot_ros2/install/setup.bash && "
             "ros2 launch d_hospital_slam online_async_launch.py "
-            "slam_params_file:=src/d_hospital_slam/config/mapper_params_online_async.yaml "
+            "slam_params_file:=src/d_hospital_slam/config/mapper_params_mapping.yaml "
             "use_sim_time:=false",
             shell=True,
             cwd="/home/hemabot/hemabot_ros2",
