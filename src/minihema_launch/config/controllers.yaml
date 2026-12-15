@@ -30,7 +30,9 @@ diff_controller:
 
     # Obtained from https://wiki.ros.org/diff_drive_controller
     pose_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 1000.0]
-    twist_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 1000.0] 
+    # Yaw rate (last value): high enough for the EKF to follow the IMU, low enough for it to fall
+    # back on the wheels when the IMU stops publishing. At 1000.0 the EKF then saw no rotation.
+    twist_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.2]
 
     # Whether the input has a time stamp or not
     use_stamped_vel: false
@@ -44,6 +46,8 @@ imu_broadcaster:
 
     sensor_name: mpu6050
     frame_id: imu_link
+    # The gyro bias is measured while these wheels are at rest and removed from /imu_broadcaster/imu
+    bias_wheel_joints: ['left_wheel_joint', 'right_wheel_joint']
     # 500 data points used to calculate covariances
     static_covariance_orientation: [-1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     static_covariance_angular_velocity: [8.58032e-09, 0.0, 0.0, 1.39056e-17, 0.0, 0.0, 2.33753e-14, 0.0, 0.0]
