@@ -14,12 +14,20 @@ INPUT_TOPIC = '/yaw_trial/cmd_vel'
 OUTPUT_TOPIC = '/diff_controller/cmd_vel_unstamped'
 COMMAND_TIMEOUT = 0.25
 IMU_TIMEOUT = 0.15
-OUTPUT_FIELDS = (*FIELDS, 'yaw_gain', 'output_linear_m_s', 'output_yaw_rad_s', 'fault')
+OUTPUT_FIELDS = (*FIELDS, 'yaw_gain', 'heading_gain', 'output_linear_m_s', 'output_yaw_rad_s',
+                 'fault')
+# Defaults from the floor A/B trials of 2026-12-14. 10 s straight (3 passes each): heading
+# error 16.7 deg without correction, 3.4 deg with kp = ki = 1. 20 s straight measured with a
+# tape (2 passes each): lateral error 34/15 cm without correction, 24/6 cm with limit 0.15
+# (often saturated) and 6/7 cm with limit 0.25 (never saturated).
+DEFAULT_KP = 1.0      # rad/s of correction per rad/s of yaw-rate error
+DEFAULT_KI = 1.0      # rad/s of correction per rad of heading error (straight segments only)
+DEFAULT_LIMIT = 0.25  # rad/s
 
 
 class YawTrial:
-    def __init__(self, factors, gain=0.20):
-        self.observer = YawObserver(factors, gain=gain, limit=0.08)
+    def __init__(self, factors, gain=DEFAULT_KP, ki=DEFAULT_KI, limit=DEFAULT_LIMIT):
+        self.observer = YawObserver(factors, gain=gain, limit=limit, ki=ki)
         self.fault = ''
 
     def step(self, stamp, now, command, gyro):
@@ -43,7 +51,7 @@ class YawTrial:
             row.update(delta_yaw_rad_s=0.0, delta_left_wheel_rad_s=0.0,
                        delta_right_wheel_rad_s=0.0, output_linear_m_s=0.0,
                        output_yaw_rad_s=0.0)
-        row.update(yaw_gain=self.observer.gain, fault=self.fault)
+        row.update(yaw_gain=self.observer.gain, heading_gain=self.observer.ki, fault=self.fault)
         return row
 
 
@@ -63,14 +71,27 @@ def main():
     parser.add_argument('--sem-correcao', action='store_true',
                         help='Run the reference pass with the same IMU and command watchdogs')
     parser.add_argument('--seconds', type=float, default=45.0)
+    parser.add_argument('--kp', type=float, default=DEFAULT_KP,
+                        help='Gain on the yaw-rate error (default %(default)s)')
+    parser.add_argument('--ki', type=float, default=DEFAULT_KI,
+                        help='Gain on the heading error, straight segments only (default %(default)s)')
+    parser.add_argument('--limit', type=float, default=DEFAULT_LIMIT,
+                        help='Largest yaw-rate correction in rad/s (default %(default)s)')
     args = parser.parse_args()
     if not (math.isfinite(args.seconds) and args.seconds > 0):
         parser.error('--seconds must be finite and positive')
+    for name in ('kp', 'ki', 'limit'):
+        value = getattr(args, name)
+        if not (math.isfinite(value) and value >= 0):
+            parser.error(f'--{name} must be finite and >= 0')
+    if args.limit > 0.35:
+        parser.error('--limit above 0.35 rad/s is outside the trial range')
     config = args.controller_config or (
         Path(get_package_share_directory('minihema_launch')) / 'config/controllers.yaml'
     )
+    kp, ki = (0.0, 0.0) if args.sem_correcao else (args.kp, args.ki)
     trial = YawTrial(wheel_factors(yaml.safe_load(config.read_text())[
-        'diff_controller']['ros__parameters']), gain=0.0 if args.sem_correcao else 0.20)
+        'diff_controller']['ros__parameters']), gain=kp, ki=ki, limit=args.limit)
     fault_file = args.csv.with_suffix('.fault')
     if fault_file.exists():
         parser.error('The fault file already exists. Choose a new CSV path.')

@@ -22,7 +22,7 @@ diff_controller:
     left_wheel_names: ['right_wheel_joint']
     right_wheel_names: ['left_wheel_joint']
     wheel_separation: 0.169
-    wheel_radius: 0.040
+    wheel_radius: 0.0332
 
     # Obtained from https://wiki.ros.org/diff_drive_controller
     pose_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 1000.0]

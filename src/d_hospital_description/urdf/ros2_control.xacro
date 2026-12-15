@@ -20,8 +20,8 @@
 	  <param name='right_static_duty'>0.26</param>
 	  <param name='right_duty_per_rad_s'>0.0740</param>
 	  <!-- PI feedback on wheel speed (duty per rad/s, duty per rad) -->
-	  <param name='speed_kp'>0.001</param>
-	  <param name='speed_ki'>0.0175</param>
+	  <param name='speed_kp'>0.02</param>
+	  <param name='speed_ki'>0.10</param>
 	  <param name='speed_integral_limit'>0.25</param>
 	  <param name='max_duty'>1.0</param>
 	  <param name='spin_up_time'>0.2</param>

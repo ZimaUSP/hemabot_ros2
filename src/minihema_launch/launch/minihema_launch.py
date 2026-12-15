@@ -13,7 +13,7 @@ from launch.actions import (
     TimerAction,
     RegisterEventHandler,
 )
-from launch.conditions import IfCondition
+from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, Command
 from launch.event_handlers import OnProcessStart
@@ -46,6 +46,7 @@ def generate_launch_description():
     use_ros2_control = LaunchConfiguration("use_ros2_control")
     use_robot_localization = LaunchConfiguration("use_robot_localization")
     hardware_log_level = LaunchConfiguration("hardware_log_level")
+    use_yaw_hold = LaunchConfiguration("use_yaw_hold")
 
     # Declare the launch arguments
     declare_use_sim_time_cmd = DeclareLaunchArgument(
@@ -71,6 +72,13 @@ def generate_launch_description():
         default_value="info",
         description="Log level of the motor hardware interface; 'debug' prints the wheel speed "
         "controller state (target, measured speed, duty, integral) every second",
+    )
+
+    declare_use_yaw_hold_cmd = DeclareLaunchArgument(
+        name="use_yaw_hold",
+        default_value="True",
+        description="Hold the heading with the IMU between twist_mux and diff_controller "
+        "(minihema_launch/yaw_hold.py); False sends twist_mux straight to the controller",
     )
 
     # -----------------------------------------------------------------
@@ -196,12 +204,33 @@ def generate_launch_description():
     #    )
     #)
 
-    # Start twist mux
+    # Start twist mux. With the yaw hold, twist_mux -> /cmd_vel_mux -> yaw_hold -> controller
     start_twist_mux_cmd = Node(
+        condition=UnlessCondition(use_yaw_hold),
         package="twist_mux",
         executable="twist_mux",
         parameters=[twist_mux_params_file],
         remappings=[("/cmd_vel_out", "/diff_controller/cmd_vel_unstamped")],
+    )
+    start_twist_mux_yaw_hold_cmd = Node(
+        condition=IfCondition(use_yaw_hold),
+        package="twist_mux",
+        executable="twist_mux",
+        parameters=[twist_mux_params_file],
+        remappings=[("/cmd_vel_out", "/cmd_vel_mux")],
+    )
+
+    # Heading hold with the IMU (gains validated on the floor on 2026-12-14)
+    start_yaw_hold_cmd = Node(
+        condition=IfCondition(use_yaw_hold),
+        package="minihema_launch",
+        executable="yaw_hold.py",
+        name="yaw_hold",
+        output="screen",
+        parameters=[{"kp": 1.0, "ki": 1.0, "limit": 0.25,
+                     "controller_config": controller_params_file}],
+        remappings=[("~/cmd_vel_in", "/cmd_vel_mux"),
+                    ("~/cmd_vel_out", "/diff_controller/cmd_vel_unstamped")],
     )
 
     # Create the launch description and populate
@@ -212,6 +241,7 @@ def generate_launch_description():
     ld.add_action(declare_use_ros2_control_cmd)
     ld.add_action(declare_use_robot_localization_cmd)
     ld.add_action(declare_hardware_log_level_cmd)
+    ld.add_action(declare_use_yaw_hold_cmd)
 
     # Add any actions
     ld.add_action(start_robot_state_publisher_cmd)
@@ -224,5 +254,7 @@ def generate_launch_description():
     ld.add_action(start_rplidar_cmd)
     #ld.add_action(start_camera_cmd)
     ld.add_action(start_twist_mux_cmd)
+    ld.add_action(start_twist_mux_yaw_hold_cmd)
+    ld.add_action(start_yaw_hold_cmd)
 
     return ld

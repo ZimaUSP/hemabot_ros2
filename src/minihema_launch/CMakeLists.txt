@@ -54,7 +54,7 @@ install(
   DESTINATION share/${PROJECT_NAME}
 )
 
-install(PROGRAMS scripts/record_yaw_comparison.py scripts/observe_yaw_correction.py scripts/apply_yaw_correction.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/record_yaw_comparison.py scripts/observe_yaw_correction.py scripts/apply_yaw_correction.py scripts/yaw_hold.py DESTINATION lib/${PROJECT_NAME})
 
 # EXPORTS
 ament_export_libraries(mpu6050_hardware_interface)

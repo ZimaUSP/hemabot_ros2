@@ -14,8 +14,10 @@ FIELDS = (
     'stamp_ns', 'state', 'cmd_linear_m_s', 'cmd_yaw_rad_s', 'imu_stamp_ns',
     'imu_age_s', 'imu_yaw_rad_s', 'bias_rad_s', 'filtered_yaw_rad_s',
     'yaw_error_rad_s', 'delta_yaw_rad_s', 'delta_left_wheel_rad_s',
-    'delta_right_wheel_rad_s',
+    'delta_right_wheel_rad_s', 'heading_error_rad',
 )
+STRAIGHT_YAW = 0.03          # rad/s: below this the command counts as "drive straight"
+HEADING_ERROR_LIMIT = 0.3    # rad: anti-windup for the heading integral
 
 
 def wheel_factors(params):
@@ -34,18 +36,35 @@ def wheel_factors(params):
 
 
 class YawObserver:
-    def __init__(self, factors, gain=0.4, limit=0.15):
+    """Yaw correction: delta = gain * yaw-rate error + ki * heading error.
+
+    The heading error is the integral of the yaw-rate error. It only builds up while the
+    command is straight (|yaw| <= STRAIGHT_YAW) and is cleared when stopped, turning or when
+    the IMU sample is missing, so the robot holds the heading it had when it started going
+    straight. ki = 0 keeps the original P-only behaviour.
+    """
+
+    REST_SAMPLES = 80     # most rest samples kept for the bias
+    MIN_REST_SAMPLES = 20
+
+    def __init__(self, factors, gain=0.4, limit=0.15, ki=0.0, track_bias=False):
+        """track_bias=False measures the gyro bias once, at the first rest (trials).
+        track_bias=True keeps the last REST_SAMPLES rest samples and refreshes the bias
+        every time the robot starts moving (long-running bringup node)."""
         self.left_factor, self.right_factor = factors
-        self.gain, self.limit = gain, limit
+        self.gain, self.limit, self.ki = gain, limit, ki
+        self.track_bias = track_bias
         self.rest_rates = {}
         self.bias = None
         self.filtered_yaw = None
         self.last_imu_stamp = None
+        self.heading_error = 0.0
+        self.last_heading_stamp = None
 
     def evaluate(self, stamp, linear, yaw, imu):
         result = dict(stamp_ns=stamp, cmd_linear_m_s=linear, cmd_yaw_rad_s=yaw,
                       delta_yaw_rad_s=0.0, delta_left_wheel_rad_s=0.0,
-                      delta_right_wheel_rad_s=0.0)
+                      delta_right_wheel_rad_s=0.0, heading_error_rad=0.0)
         active = abs(linear) > 0.01 or abs(yaw) > 0.03
         if not (math.isfinite(linear) and math.isfinite(yaw)):
             state = 'invalid_command'
@@ -58,16 +77,23 @@ class YawObserver:
             if not (0 <= age <= 0.15 and math.isfinite(rate)):
                 state = 'stale_or_invalid_imu'
             elif not active:
-                if self.bias is None and abs(rate) < 0.08 and len(self.rest_rates) < 80:
-                    self.rest_rates[imu_stamp] = rate
+                if abs(rate) < 0.08:
+                    if self.track_bias:
+                        self.rest_rates[imu_stamp] = rate
+                        while len(self.rest_rates) > self.REST_SAMPLES:
+                            del self.rest_rates[next(iter(self.rest_rates))]
+                    elif self.bias is None and len(self.rest_rates) < self.REST_SAMPLES:
+                        self.rest_rates[imu_stamp] = rate
                 state = 'stopped'
             else:
-                if self.bias is None and len(self.rest_rates) >= 20:
+                if ((self.bias is None or (self.track_bias and self.filtered_yaw is None))
+                        and len(self.rest_rates) >= self.MIN_REST_SAMPLES):
                     self.bias = statistics.median(self.rest_rates.values())
                 state = 'active' if self.bias is not None else 'need_rest'
         result.update(state=state, bias_rad_s=self.bias)
         if state != 'active':
             self.filtered_yaw = self.last_imu_stamp = None
+            self.heading_error, self.last_heading_stamp = 0.0, None
             return result
 
         rate -= self.bias
@@ -79,10 +105,21 @@ class YawObserver:
         self.last_imu_stamp = imu_stamp
 
         error = yaw - self.filtered_yaw
-        delta = max(-self.limit, min(self.gain * error, self.limit))
+        if self.ki == 0.0 or abs(yaw) > STRAIGHT_YAW:
+            self.heading_error, self.last_heading_stamp = 0.0, None
+        else:
+            if self.last_heading_stamp is not None:
+                dt = (stamp - self.last_heading_stamp) * 1e-9
+                if 0.0 < dt < 0.2:
+                    self.heading_error = max(-HEADING_ERROR_LIMIT, min(
+                        self.heading_error + error * dt, HEADING_ERROR_LIMIT))
+            self.last_heading_stamp = stamp
+        correction = self.gain * error + self.ki * self.heading_error
+        delta = max(-self.limit, min(correction, self.limit))
         result.update(filtered_yaw_rad_s=self.filtered_yaw, yaw_error_rad_s=error,
                       delta_yaw_rad_s=delta, delta_left_wheel_rad_s=delta * self.left_factor,
-                      delta_right_wheel_rad_s=delta * self.right_factor)
+                      delta_right_wheel_rad_s=delta * self.right_factor,
+                      heading_error_rad=self.heading_error)
         return result
 
 
