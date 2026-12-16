@@ -1,3 +1,6 @@
+// Copyright 2026 LukaF275
+// SPDX-License-Identifier: Apache-2.0
+
 #include <gtest/gtest.h>
 
 #include <cmath>

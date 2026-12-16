@@ -1,3 +1,6 @@
+// Copyright 2026 LukaF275
+// SPDX-License-Identifier: Apache-2.0
+
 #include "hema_drive_core/drive_backend.hpp"
 
 #include <algorithm>
@@ -21,12 +24,10 @@ WheelSpeeds limit_preserving_curvature(
     throw std::invalid_argument("wheel commands and positive limits must be finite");
   }
   double scale = 1.0;
-  if (std::abs(command.left) > maximum.left)
-  {
+  if (std::abs(command.left) > maximum.left) {
     scale = std::min(scale, maximum.left / std::abs(command.left));
   }
-  if (std::abs(command.right) > maximum.right)
-  {
+  if (std::abs(command.right) > maximum.right) {
     scale = std::min(scale, maximum.right / std::abs(command.right));
   }
   return {command.left * scale, command.right * scale};
@@ -34,8 +35,7 @@ WheelSpeeds limit_preserving_curvature(
 
 std::string to_string(BackendState state)
 {
-  switch (state)
-  {
+  switch (state) {
     case BackendState::kUnconfigured: return "unconfigured";
     case BackendState::kInactive: return "inactive";
     case BackendState::kStopped: return "stopped";
@@ -49,8 +49,7 @@ std::string to_string(BackendState state)
 
 std::string to_string(FaultCode fault)
 {
-  switch (fault)
-  {
+  switch (fault) {
     case FaultCode::kNone: return "none";
     case FaultCode::kInvalidConfiguration: return "invalid_configuration";
     case FaultCode::kNotCalibrated: return "not_calibrated";

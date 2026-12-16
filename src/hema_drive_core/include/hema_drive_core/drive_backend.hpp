@@ -1,3 +1,6 @@
+// Copyright 2026 LukaF275
+// SPDX-License-Identifier: Apache-2.0
+
 #ifndef HEMA_DRIVE_CORE__DRIVE_BACKEND_HPP_
 #define HEMA_DRIVE_CORE__DRIVE_BACKEND_HPP_
 

@@ -1,3 +1,6 @@
+// Copyright 2026 LukaF275
+// SPDX-License-Identifier: Apache-2.0
+
 #include "hema_bicycle_backend/bicycle_backend.hpp"
 
 #include <algorithm>
@@ -56,28 +59,23 @@ bool BicycleBackend::valid_config() const
 
 bool BicycleBackend::configure()
 {
-  if (status_.state != BackendState::kUnconfigured)
-  {
+  if (status_.state != BackendState::kUnconfigured) {
     return false;
   }
-  if (!valid_config())
-  {
+  if (!valid_config()) {
     set_fault(FaultCode::kInvalidConfiguration, StopReason::kRequested);
     return false;
   }
-  if (!config_.calibration_validated)
-  {
+  if (!config_.calibration_validated) {
     set_fault(FaultCode::kNotCalibrated, StopReason::kRequested);
     return false;
   }
-  if (!io_.configure())
-  {
+  if (!io_.configure()) {
     set_fault(FaultCode::kIoFailure, StopReason::kRequested);
     return false;
   }
   io_configured_ = true;
-  if (!apply(safe_output()))
-  {
+  if (!apply(safe_output())) {
     set_fault(FaultCode::kIoFailure, StopReason::kRequested);
     return false;
   }
@@ -87,16 +85,14 @@ bool BicycleBackend::configure()
 
 bool BicycleBackend::activate(double now_s)
 {
-  if (status_.state != BackendState::kInactive || !valid_time(now_s))
-  {
+  if (status_.state != BackendState::kInactive || !valid_time(now_s)) {
     return false;
   }
   command_active_ = false;
   command_ = {};
   status_.state = BackendState::kStopped;
   status_.last_stop = StopReason::kNone;
-  if (!apply(safe_output()))
-  {
+  if (!apply(safe_output())) {
     set_fault(FaultCode::kIoFailure, StopReason::kRequested);
     return false;
   }
@@ -115,12 +111,10 @@ hema_drive_core::BackendStatus BicycleBackend::write_velocity(
     status_.state == BackendState::kDriving ||
     status_.state == BackendState::kWaitingForStop ||
     status_.state == BackendState::kDirectionSettling;
-  if (!active || status_.fault != FaultCode::kNone)
-  {
+  if (!active || status_.fault != FaultCode::kNone) {
     return status_;
   }
-  if (!valid_time(now_s) || !hema_drive_core::finite_wheel_speeds(command))
-  {
+  if (!valid_time(now_s) || !hema_drive_core::finite_wheel_speeds(command)) {
     set_fault(FaultCode::kInvalidCommand, StopReason::kInvalidCommand);
     return status_;
   }
@@ -130,8 +124,7 @@ hema_drive_core::BackendStatus BicycleBackend::write_velocity(
   command_active_ = true;
 
   const double threshold = config_.command_stop_threshold_rad_s;
-  if (std::abs(command_.left) < threshold && std::abs(command_.right) < threshold)
-  {
+  if (std::abs(command_.left) < threshold && std::abs(command_.right) < threshold) {
     stop(StopReason::kRequested, now_s);
     return status_;
   }
@@ -140,41 +133,28 @@ hema_drive_core::BackendStatus BicycleBackend::write_velocity(
   desired_right_negative_ = std::abs(command_.right) < threshold ?
     right_negative_ : command_.right < 0.0;
 
-  if (status_.state == BackendState::kStopped)
-  {
-    if (direction_change_requested())
-    {
+  if (status_.state == BackendState::kStopped) {
+    if (direction_change_requested()) {
       left_negative_ = desired_left_negative_;
       right_negative_ = desired_right_negative_;
       transition_start_s_ = now_s;
       status_.state = BackendState::kDirectionSettling;
-      if (!apply(safe_output()))
-      {
+      if (!apply(safe_output())) {
         set_fault(FaultCode::kIoFailure, StopReason::kRequested);
       }
-    }
-    else
-    {
+    } else {
       start_driving(now_s);
     }
-  }
-  else if (status_.state == BackendState::kDriving && direction_change_requested())
-  {
+  } else if (status_.state == BackendState::kDriving && direction_change_requested()) {
     transition_start_s_ = now_s;
     status_.state = BackendState::kWaitingForStop;
-    if (!apply(safe_output()))
-    {
+    if (!apply(safe_output())) {
       set_fault(FaultCode::kIoFailure, StopReason::kRequested);
     }
-  }
-  else if (status_.state == BackendState::kWaitingForStop && !direction_change_requested())
-  {
+  } else if (status_.state == BackendState::kWaitingForStop && !direction_change_requested()) {
     start_driving(now_s);
-  }
-  else if (status_.state == BackendState::kDriving)
-  {
-    if (!apply(drive_output()))
-    {
+  } else if (status_.state == BackendState::kDriving) {
+    if (!apply(drive_output())) {
       set_fault(FaultCode::kIoFailure, StopReason::kRequested);
     }
   }
@@ -183,25 +163,21 @@ hema_drive_core::BackendStatus BicycleBackend::write_velocity(
 
 hema_drive_core::BackendStatus BicycleBackend::update(double now_s)
 {
-  if (!valid_time(now_s) || status_.state == BackendState::kFault)
-  {
+  if (!valid_time(now_s) || status_.state == BackendState::kFault) {
     return status_;
   }
   const bool active = status_.state == BackendState::kStopped ||
     status_.state == BackendState::kDriving ||
     status_.state == BackendState::kWaitingForStop ||
     status_.state == BackendState::kDirectionSettling;
-  if (!active)
-  {
+  if (!active) {
     return status_;
   }
-  if (command_active_ && now_s - command_time_s_ >= config_.command_timeout_s)
-  {
+  if (command_active_ && now_s - command_time_s_ >= config_.command_timeout_s) {
     stop(StopReason::kCommandTimeout, now_s);
     return status_;
   }
-  if (!io_.read(feedback_))
-  {
+  if (!io_.read(feedback_)) {
     set_fault(FaultCode::kIoFailure, StopReason::kFeedbackLost);
     return status_;
   }
@@ -219,27 +195,21 @@ hema_drive_core::BackendStatus BicycleBackend::update(double now_s)
     }
   }
 
-  if (status_.state == BackendState::kWaitingForStop)
-  {
-    if (now_s - transition_start_s_ >= config_.reversal_stop_timeout_s)
-    {
+  const bool direction_settled = status_.state == BackendState::kDirectionSettling &&
+    now_s - transition_start_s_ >= config_.reverse_settle_s;
+  if (status_.state == BackendState::kWaitingForStop) {
+    if (now_s - transition_start_s_ >= config_.reversal_stop_timeout_s) {
       set_fault(FaultCode::kReversalTimeout, StopReason::kReversalTimeout);
-    }
-    else if (wheels_stopped())
-    {
+    } else if (wheels_stopped()) {
       left_negative_ = desired_left_negative_;
       right_negative_ = desired_right_negative_;
       transition_start_s_ = now_s;
       status_.state = BackendState::kDirectionSettling;
-      if (!apply(safe_output()))
-      {
+      if (!apply(safe_output())) {
         set_fault(FaultCode::kIoFailure, StopReason::kRequested);
       }
     }
-  }
-  else if (status_.state == BackendState::kDirectionSettling &&
-    now_s - transition_start_s_ >= config_.reverse_settle_s)
-  {
+  } else if (direction_settled) {
     start_driving(now_s);
   }
   return status_;
@@ -250,12 +220,10 @@ void BicycleBackend::stop(StopReason reason, double /*now_s*/)
   command_active_ = false;
   command_ = {};
   status_.last_stop = reason;
-  if (status_.state != BackendState::kFault && status_.state != BackendState::kUnconfigured)
-  {
+  if (status_.state != BackendState::kFault && status_.state != BackendState::kUnconfigured) {
     status_.state = BackendState::kStopped;
   }
-  if (!apply(safe_output()) && status_.state != BackendState::kFault)
-  {
+  if (!apply(safe_output()) && status_.state != BackendState::kFault) {
     set_fault(FaultCode::kIoFailure, reason);
   }
 }
@@ -263,13 +231,11 @@ void BicycleBackend::stop(StopReason reason, double /*now_s*/)
 void BicycleBackend::deactivate(double now_s)
 {
   stop(StopReason::kDeactivated, now_s);
-  if (io_configured_)
-  {
+  if (io_configured_) {
     io_.shutdown();
     io_configured_ = false;
   }
-  if (status_.state != BackendState::kFault)
-  {
+  if (status_.state != BackendState::kFault) {
     status_.state = BackendState::kInactive;
   }
 }
@@ -299,8 +265,7 @@ bool BicycleBackend::feedback_fresh(
   const hema_drive_core::WheelFeedback & wheel, bool signal_valid,
   double command, double now_s) const
 {
-  if (std::abs(command) < config_.command_stop_threshold_rad_s)
-  {
+  if (std::abs(command) < config_.command_stop_threshold_rad_s) {
     return true;
   }
   return signal_valid && wheel.valid && std::isfinite(wheel.sample_time_s) &&
@@ -327,13 +292,13 @@ bool BicycleBackend::wheels_stopped() const
 double BicycleBackend::throttle_for(
   double speed, const WheelCalibration & calibration) const
 {
-  if (std::abs(speed) < config_.command_stop_threshold_rad_s)
-  {
+  if (std::abs(speed) < config_.command_stop_threshold_rad_s) {
     return 0.0;
   }
   return std::clamp(
-    std::max(calibration.minimum_drive_duty,
-    calibration.duty_per_rad_s * std::abs(speed)),
+    std::max(
+      calibration.minimum_drive_duty,
+      calibration.duty_per_rad_s * std::abs(speed)),
     0.0, calibration.maximum_duty);
 }
 
@@ -367,8 +332,7 @@ void BicycleBackend::start_driving(double now_s)
 {
   drive_start_s_ = now_s;
   status_.state = BackendState::kDriving;
-  if (!apply(drive_output()))
-  {
+  if (!apply(drive_output())) {
     set_fault(FaultCode::kIoFailure, StopReason::kRequested);
   }
 }
@@ -380,8 +344,7 @@ void BicycleBackend::set_fault(FaultCode fault, StopReason reason)
   status_.state = BackendState::kFault;
   status_.fault = fault;
   status_.last_stop = reason;
-  if (io_configured_)
-  {
+  if (io_configured_) {
     io_.apply(safe_output());
   }
 }

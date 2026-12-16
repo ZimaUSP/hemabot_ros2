@@ -293,6 +293,11 @@ substitui a instalação de dependências do hardware escolhido. Separar pacotes
 documentar build por seleção de pacotes para permitir simulação/mock em PC sem
 wiringPi ou GPIO de Raspberry.
 
+Estado atual nesta branch: `hema_drive_core` contém o contrato C++ puro e
+`hema_bicycle_backend` contém a máquina de estados testável de throttle, Hall e Reverse. A
+interface elétrica `BicycleIo` continua abstrata; ainda não há GPIO/PWM nem plugin
+`ros2_control` do Hemazão. O perfil registra `hardware_plugin: null` e permanece bloqueado.
+
 ## 9. Sequência de implementação e critérios de aceite
 
 | Etapa | Entrega | Critério para avançar |
