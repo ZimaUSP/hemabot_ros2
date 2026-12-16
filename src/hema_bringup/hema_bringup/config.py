@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath, PureWindowsPath
+import re
 from typing import Any, Mapping
 
 import yaml
@@ -14,8 +15,11 @@ SUPPORTED_MODES = frozenset({'mock', 'simulation', 'real'})
 SUPPORTED_CALIBRATION_STATES = frozenset({'pending', 'validated'})
 ROOT_KEYS = frozenset({'schema_version', 'active_robot', 'mode', 'robots'})
 PROFILE_KEYS = frozenset({
-    'description', 'geometry', 'drive', 'readiness', 'simulation'
+    'description', 'geometry', 'drive', 'readiness', 'motion', 'simulation'
 })
+TOPIC_PATTERN = re.compile(
+    r'^/[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*$'
+)
 
 
 class ConfigError(ValueError):
@@ -61,6 +65,20 @@ class ReadinessConfig:
 
 
 @dataclass(frozen=True)
+class MotionConfig:
+    """Contrato externo e limites de movimento do perfil."""
+
+    command_topic: str
+    controller_command_topic: str
+    controller_odom_topic: str
+    odom_topic: str
+    command_timeout_s: float
+    watchdog_rate_hz: float
+    max_linear_m_s: float
+    max_angular_rad_s: float
+
+
+@dataclass(frozen=True)
 class SimulationConfig:
     """Recursos e argumentos usados pela simulacao Gazebo do perfil."""
 
@@ -83,6 +101,7 @@ class RobotProfile:
     geometry: GeometryConfig
     drive: DriveConfig
     readiness: ReadinessConfig
+    motion: MotionConfig
     simulation: SimulationConfig
 
 
@@ -151,6 +170,15 @@ def _relative_path(value: Any, path: str) -> str:
     ):
         raise ConfigError(f'{path} deve ser relativo ao pacote e nao pode conter ..')
     return posix_candidate.as_posix()
+
+
+def _absolute_topic(value: Any, path: str) -> str:
+    result = _nonempty_string(value, path)
+    if not TOPIC_PATTERN.fullmatch(result):
+        raise ConfigError(
+            f'{path} deve ser um topico ROS absoluto sem remapeamentos privados'
+        )
+    return result
 
 
 def _validate_gpio(value: Any, path: str) -> Mapping[str, int]:
@@ -240,6 +268,56 @@ def _validate_readiness(value: Any, path: str) -> ReadinessConfig:
     return ReadinessConfig(real=real, blockers=blockers)
 
 
+def _validate_motion(value: Any, path: str) -> MotionConfig:
+    motion = _mapping(value, path)
+    command_topic = _absolute_topic(
+        _required(motion, 'command_topic', path), f'{path}.command_topic'
+    )
+    controller_command_topic = _absolute_topic(
+        _required(motion, 'controller_command_topic', path),
+        f'{path}.controller_command_topic',
+    )
+    controller_odom_topic = _absolute_topic(
+        _required(motion, 'controller_odom_topic', path),
+        f'{path}.controller_odom_topic',
+    )
+    odom_topic = _absolute_topic(
+        _required(motion, 'odom_topic', path), f'{path}.odom_topic'
+    )
+    if command_topic == controller_command_topic:
+        raise ConfigError(f'{path} criaria um ciclo no encaminhamento de comando')
+    if controller_odom_topic == odom_topic:
+        raise ConfigError(f'{path} criaria um ciclo no encaminhamento de odometria')
+    timeout = _positive_number(
+        _required(motion, 'command_timeout_s', path),
+        f'{path}.command_timeout_s',
+    )
+    watchdog_rate = _positive_number(
+        _required(motion, 'watchdog_rate_hz', path),
+        f'{path}.watchdog_rate_hz',
+    )
+    if watchdog_rate * timeout < 2.0:
+        raise ConfigError(
+            f'{path}.watchdog_rate_hz deve verificar ao menos duas vezes por timeout'
+        )
+    return MotionConfig(
+        command_topic=command_topic,
+        controller_command_topic=controller_command_topic,
+        controller_odom_topic=controller_odom_topic,
+        odom_topic=odom_topic,
+        command_timeout_s=timeout,
+        watchdog_rate_hz=watchdog_rate,
+        max_linear_m_s=_positive_number(
+            _required(motion, 'max_linear_m_s', path),
+            f'{path}.max_linear_m_s',
+        ),
+        max_angular_rad_s=_positive_number(
+            _required(motion, 'max_angular_rad_s', path),
+            f'{path}.max_angular_rad_s',
+        ),
+    )
+
+
 def _validate_scalar_mappings(value: Any, path: str) -> Mapping[str, Any]:
     mappings = _mapping(value, path)
     normalized = {}
@@ -314,6 +392,9 @@ def _validate_profile(name: str, value: Any, path: str) -> RobotProfile:
         readiness=_validate_readiness(
             _required(profile, 'readiness', path), f'{path}.readiness'
         ),
+        motion=_validate_motion(
+            _required(profile, 'motion', path), f'{path}.motion'
+        ),
         simulation=_validate_simulation(
             _required(profile, 'simulation', path), f'{path}.simulation'
         ),
@@ -360,6 +441,14 @@ def load_robot_config(path: str | Path) -> RobotConfig:
             name,
             raw_profile,
             f'raiz.robots.{name}',
+        )
+    external_contracts = {
+        (profile.motion.command_topic, profile.motion.odom_topic)
+        for profile in profiles.values()
+    }
+    if len(external_contracts) != 1:
+        raise ConfigError(
+            'todos os perfis devem compartilhar command_topic e odom_topic externos'
         )
     if active_robot not in profiles:
         available = ', '.join(sorted(profiles))

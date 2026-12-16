@@ -23,6 +23,7 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
+            'motion_gateway = hema_bringup.motion_gateway:main',
             'validate_robot_config = hema_bringup.cli:main',
         ],
     },

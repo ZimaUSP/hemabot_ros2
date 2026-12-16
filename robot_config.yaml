@@ -32,13 +32,22 @@ robots:
     readiness:
       real: true
       blockers: []
+    motion:
+      command_topic: /cmd_vel
+      controller_command_topic: /diff_controller/cmd_vel_unstamped
+      controller_odom_topic: /diff_controller/odom
+      odom_topic: /odom
+      command_timeout_s: 0.5
+      watchdog_rate_hz: 20
+      max_linear_m_s: 0.12
+      max_angular_rad_s: 0.4
     simulation:
       backend: classic
       world_package: hema_description
       world: worlds/empty.world
       entity: minihema
       spawn_z_m: 0.0
-      controller_file: null
+      controller_file: config/controllers_common.yaml
       controllers:
         - joint_broadcaster
         - diff_controller
@@ -84,6 +93,16 @@ robots:
         - confirmar ligacao e comportamento de L-Brake
         - validar sinais Hall e 15 pulsos por volta nas duas rodas
         - definir frequencia PWM, limites e resposta segura a perda de comando
+    motion:
+      command_topic: /cmd_vel
+      controller_command_topic: /diff_controller/cmd_vel_unstamped
+      controller_odom_topic: /diff_controller/odom
+      odom_topic: /odom
+      command_timeout_s: 0.5
+      watchdog_rate_hz: 20
+      # Limites conservadores apenas para simulacao; nao liberam o hardware real.
+      max_linear_m_s: 0.2
+      max_angular_rad_s: 0.6
     simulation:
       backend: classic
       world_package: hema_description

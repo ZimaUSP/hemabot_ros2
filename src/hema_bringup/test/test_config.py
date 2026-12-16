@@ -30,6 +30,9 @@ def test_default_profile_is_safe_mock():
     assert config.mode == 'mock'
     assert config.profile.description.mock_xacro_mappings['sim_mode'] is True
     assert config.profile.geometry.wheel_radius_m == pytest.approx(0.0332)
+    assert config.profile.motion.command_topic == '/cmd_vel'
+    assert config.profile.motion.odom_topic == '/odom'
+    assert config.profile.motion.max_linear_m_s == pytest.approx(0.12)
 
 
 def test_hema_can_be_selected_in_mock(tmp_path, raw_config):
@@ -53,6 +56,8 @@ def test_both_profiles_have_classic_simulation(tmp_path, raw_config):
     assert hema.profile.simulation.backend == 'classic'
     assert hema.profile.simulation.xacro_mappings['normalize_frames'] is True
     assert hema.profile.simulation.controller_file == 'config/controllers_diff.yaml'
+    assert hema.profile.motion.command_topic == minihema.profile.motion.command_topic
+    assert hema.profile.motion.odom_topic == minihema.profile.motion.odom_topic
 
 
 def test_hema_real_mode_is_blocked(tmp_path, raw_config):
@@ -95,4 +100,25 @@ def test_absolute_simulation_world_is_rejected(tmp_path, raw_config):
     raw = copy.deepcopy(raw_config)
     raw['robots']['minihema']['simulation']['world'] = '/tmp/world.world'
     with pytest.raises(ConfigError, match='deve ser relativo ao pacote'):
+        load_robot_config(write_config(tmp_path, raw))
+
+
+def test_relative_motion_topic_is_rejected(tmp_path, raw_config):
+    raw = copy.deepcopy(raw_config)
+    raw['robots']['hema']['motion']['command_topic'] = 'cmd_vel'
+    with pytest.raises(ConfigError, match='topico ROS absoluto'):
+        load_robot_config(write_config(tmp_path, raw))
+
+
+def test_profiles_must_share_external_topics(tmp_path, raw_config):
+    raw = copy.deepcopy(raw_config)
+    raw['robots']['hema']['motion']['odom_topic'] = '/hema/odom'
+    with pytest.raises(ConfigError, match='todos os perfis devem compartilhar'):
+        load_robot_config(write_config(tmp_path, raw))
+
+
+def test_slow_watchdog_is_rejected(tmp_path, raw_config):
+    raw = copy.deepcopy(raw_config)
+    raw['robots']['minihema']['motion']['watchdog_rate_hz'] = 2
+    with pytest.raises(ConfigError, match='ao menos duas vezes'):
         load_robot_config(write_config(tmp_path, raw))

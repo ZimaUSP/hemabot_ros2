@@ -165,6 +165,24 @@ def _simulation_actions(config):
         )
         for controller in simulation.controllers
     ]
+    motion = config.profile.motion
+    motion_gateway = Node(
+        package='hema_bringup',
+        executable='motion_gateway',
+        name='motion_gateway',
+        output='screen',
+        parameters=[{
+            'use_sim_time': True,
+            'command_topic': motion.command_topic,
+            'controller_command_topic': motion.controller_command_topic,
+            'controller_odom_topic': motion.controller_odom_topic,
+            'odom_topic': motion.odom_topic,
+            'command_timeout_s': motion.command_timeout_s,
+            'watchdog_rate_hz': motion.watchdog_rate_hz,
+            'max_linear_m_s': motion.max_linear_m_s,
+            'max_angular_rad_s': motion.max_angular_rad_s,
+        }],
+    )
     handlers = []
     previous = spawn
     previous_label = 'spawn da entidade'
@@ -177,7 +195,7 @@ def _simulation_actions(config):
         previous_label = f'ativacao de {controller}'
     handlers.append(RegisterEventHandler(OnProcessExit(
         target_action=previous,
-        on_exit=_continue_on_success([], previous_label),
+        on_exit=_continue_on_success([motion_gateway], previous_label),
     )))
 
     roots = {str(description_share.parent), str(world_share.parent)}
@@ -187,7 +205,8 @@ def _simulation_actions(config):
         resource_path += os.pathsep + inherited
     summary = (
         f'Simulacao: robot={config.active_robot}, backend={simulation.backend}, '
-        f'controllers={",".join(simulation.controllers)}. '
+        f'controllers={",".join(simulation.controllers)}, '
+        f'command={motion.command_topic}, odom={motion.odom_topic}. '
         'Hardware fisico desativado.'
     )
     return [

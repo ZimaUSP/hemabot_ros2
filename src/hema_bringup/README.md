@@ -46,3 +46,24 @@ ros2 launch hema_bringup robot.launch.py \
 O launch expande explicitamente o Xacro simulado, cria um unico `controller_manager` pelo plugin
 do Gazebo e ativa os controladores na ordem declarada. `mode: real` continua recusado e nenhum
 backend fisico e carregado por este pacote.
+
+## Contrato comum de movimento
+
+No modo `simulation`, os dois perfis oferecem a mesma interface externa:
+
+- entrada `geometry_msgs/Twist` em `/cmd_vel`;
+- odometria `nav_msgs/Odometry` em `/odom`;
+- TF `odom -> base_footprint` publicado pelo controlador diferencial;
+- parada explicita apos 0,5 s sem comando, alem do timeout do proprio controlador.
+
+O `motion_gateway` recusa valores nao finitos e movimentos que nao sejam diferenciais, limita
+`linear.x` e `angular.z` conforme o perfil e encaminha o comando ao controlador. Os limites do
+MiniHema preservam os valores validados da configuracao de navegacao. Os limites do Hemazao sao
+conservadores para simulacao e nao representam calibracao nem liberacao dos motores reais.
+
+Exemplo:
+
+```bash
+ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.1}, angular: {z: 0.0}}"
+```

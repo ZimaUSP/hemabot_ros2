@@ -108,7 +108,7 @@
 
   <gazebo>
     <plugin name='gazebo_ros2_control' filename='libgazebo_ros2_control.so'>
-      <parameters>$(find d_hospital_description)/config/controllers.yaml</parameters>
+      <parameters>$(arg controllers_file)</parameters>
       <parameters>$(find d_hospital_description)/config/gazebo_ros2_ctl_use_sim.yaml</parameters>
     </plugin>
   </gazebo>
