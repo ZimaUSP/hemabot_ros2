@@ -33,6 +33,9 @@ def test_default_profile_is_safe_mock():
     assert config.profile.motion.command_topic == '/cmd_vel'
     assert config.profile.motion.odom_topic == '/odom'
     assert config.profile.motion.max_linear_m_s == pytest.approx(0.12)
+    assert config.profile.drive.hardware_plugin == (
+        'firmware_minihema/MinihemaHardware'
+    )
 
 
 def test_hema_can_be_selected_in_mock(tmp_path, raw_config):
@@ -40,6 +43,8 @@ def test_hema_can_be_selected_in_mock(tmp_path, raw_config):
     raw['active_robot'] = 'hema'
     config = load_robot_config(write_config(tmp_path, raw))
     assert config.profile.drive.backend == 'bicycle_analog'
+    assert config.profile.drive.logic_package == 'hema_bicycle_backend'
+    assert config.profile.drive.hardware_plugin is None
     assert config.profile.drive.pulses_per_wheel_rev == 15
     assert config.profile.description.mock_xacro_mappings['backend'] == 'none'
     assert config.profile.simulation.controllers[-1] == 'diff_controller'
@@ -121,4 +126,11 @@ def test_slow_watchdog_is_rejected(tmp_path, raw_config):
     raw = copy.deepcopy(raw_config)
     raw['robots']['minihema']['motion']['watchdog_rate_hz'] = 2
     with pytest.raises(ConfigError, match='ao menos duas vezes'):
+        load_robot_config(write_config(tmp_path, raw))
+
+
+def test_unknown_drive_key_is_rejected(tmp_path, raw_config):
+    raw = copy.deepcopy(raw_config)
+    raw['robots']['hema']['drive']['throtle_typo'] = 0.5
+    with pytest.raises(ConfigError, match='chaves desconhecidas'):
         load_robot_config(write_config(tmp_path, raw))

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/hemabot/hemabot_ros2/calib_pi/nav2_2026-12-15_codex/tentativa_20261215_204950/vai1m_confirmado.py", line 39, in <module>
+    p=pose(); g=PoseStamped(); g.header.frame_id='map'; g.pose.position.x=p[0]-DIST*math.cos(p[2]); g.pose.position.y=p[1]-DIST*math.sin(p[2]); g.pose.orientation.z=math.sin(p[2]/2); g.pose.orientation.w=math.cos(p[2]/2)
+  File "/home/hemabot/hemabot_ros2/calib_pi/nav2_2026-12-15_codex/tentativa_20261215_204950/vai1m_confirmado.py", line 26, in pose
+    q=B.lookup_transform(a,'base_footprint',rclpy.time.Time()).transform; return q.translation.x,q.translation.y,2*math.atan2(q.rotation.z,q.rotation.w)
+  File "/opt/ros/humble/lib/python3.10/site-packages/tf2_ros/buffer.py", line 136, in lookup_transform
+    return self.lookup_transform_core(target_frame, source_frame, time)
+tf2.ConnectivityException: Could not find a connection between 'map' and 'base_footprint' because they are not part of the same tree.Tf has two or more unconnected trees.

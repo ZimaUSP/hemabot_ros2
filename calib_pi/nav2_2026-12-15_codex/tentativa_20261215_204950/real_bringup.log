@@ -1,0 +1,141 @@
+[INFO] [launch]: All log files can be found below /home/hemabot/.ros/log/2026-12-15-20-49-51-887518-hemabot-28072
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [robot_state_publisher-1]: process started with pid [28074]
+[INFO] [ekf_node-2]: process started with pid [28076]
+[INFO] [joy_node-3]: process started with pid [28078]
+[INFO] [teleop_node-4]: process started with pid [28080]
+[INFO] [rplidar_node-5]: process started with pid [28082]
+[INFO] [twist_mux-6]: process started with pid [28088]
+[INFO] [yaw_hold.py-7]: process started with pid [28104]
+[teleop_node-4] [INFO] [1797378592.938031245] [TeleopTwistJoy]: Teleop enable button 4.
+[teleop_node-4] [INFO] [1797378592.938284741] [TeleopTwistJoy]: Linear axis x on 1 at scale 0.400000.
+[teleop_node-4] [INFO] [1797378592.938331055] [TeleopTwistJoy]: Angular axis yaw on 2 at scale 1.000000.
+[twist_mux-6] [INFO] [1797378593.089255476] [twist_mux]: Topic handler 'topics.joystick' subscribed to topic 'cmd_vel_joy': timeout = 0.500000s , priority = 100.
+[twist_mux-6] [INFO] [1797378593.113282005] [twist_mux]: Topic handler 'topics.navigation' subscribed to topic 'cmd_vel': timeout = 0.500000s , priority = 10.
+[robot_state_publisher-1] [INFO] [1797378593.187019181] [robot_state_publisher]: got segment base_footprint
+[robot_state_publisher-1] [INFO] [1797378593.187571302] [robot_state_publisher]: got segment base_link
+[robot_state_publisher-1] [INFO] [1797378593.187676911] [robot_state_publisher]: got segment camera_link
+[robot_state_publisher-1] [INFO] [1797378593.187718170] [robot_state_publisher]: got segment camera_link_optical
+[robot_state_publisher-1] [INFO] [1797378593.187749447] [robot_state_publisher]: got segment caster_wheel
+[robot_state_publisher-1] [INFO] [1797378593.187778206] [robot_state_publisher]: got segment imu_link
+[robot_state_publisher-1] [INFO] [1797378593.187805002] [robot_state_publisher]: got segment left_wheel
+[robot_state_publisher-1] [INFO] [1797378593.187831242] [robot_state_publisher]: got segment lidar_link
+[robot_state_publisher-1] [INFO] [1797378593.187857335] [robot_state_publisher]: got segment right_wheel
+[rplidar_node-5] [INFO] [1797378593.210649809] [rplidar_node]: RPLidar running on ROS2 package rplidar_ros. RPLIDAR SDK Version:2.0.0
+[ekf_node-2] Filter history interval of 1 specified, but smooth_lagged_data is set to false. Lagged data will not be smoothed.[WARN] [1797378593.269981385] [ekf_filter_node]: Warning: Some linear velocity entries in parameter imu0_config are listed true, but an sensor_msgs/Imu contains no information about linear velocities
+[rplidar_node-5] [INFO] [1797378593.278002042] [rplidar_node]: RPLidar S/N: EC869A87C5E392D3A5E49EF07C533D65
+[rplidar_node-5] [INFO] [1797378593.278332186] [rplidar_node]: Firmware Ver: 1.25
+[rplidar_node-5] [INFO] [1797378593.278410277] [rplidar_node]: Hardware Rev: 5
+[rplidar_node-5] [INFO] [1797378593.329801731] [rplidar_node]: RPLidar health status : 0
+[rplidar_node-5] [INFO] [1797378593.329969451] [rplidar_node]: RPLidar health status : OK.
+[rplidar_node-5] [INFO] [1797378593.330009006] [rplidar_node]: Start
+[yaw_hold.py-7] [INFO] [1797378594.606119847] [yaw_hold]: Yaw hold ready: enabled=True kp=1.0 ki=1.0 limit=0.25 imu_yaw_sign=-1.0
+[INFO] [ros2_control_node-8]: process started with pid [28167]
+[INFO] [spawner-9]: process started with pid [28169]
+[INFO] [spawner-10]: process started with pid [28171]
+[INFO] [spawner-11]: process started with pid [28173]
+[rplidar_node-5] [INFO] [1797378594.993461305] [rplidar_node]: current scan mode: Standard, sample rate: 2 Khz, max_distance: 12.0 m, scan frequency:10.0 Hz, 
+[ros2_control_node-8] [WARN] [1797378595.075841943] [controller_manager]: [Deprecated] Passing the robot description parameter directly to the control_manager node is deprecated. Use '~/robot_description' topic from 'robot_state_publisher' instead.
+[ros2_control_node-8] [INFO] [1797378595.081116198] [resource_manager]: Loading hardware 'RealRobot' 
+[ros2_control_node-8] [INFO] [1797378595.087476142] [resource_manager]: Initialize hardware 'RealRobot' 
+[ros2_control_node-8] [INFO] [1797378595.090674817] [MinihemaHardware]: Initializing...
+[ros2_control_node-8] [INFO] [1797378595.094988661] [MinihemaHardware]: Speed controller: kp=0.0200 ki=0.1000 integral_limit=0.250 max_duty=1.00 spin_up_time=0.20 s
+[ros2_control_node-8] [INFO] [1797378595.097709843] [MinihemaHardware]: Feedforward: left 0.260 + 0.0780*|w|, right 0.260 + 0.0740*|w| (duty, w in rad/s)
+[ros2_control_node-8] [INFO] [1797378595.100170751] [MinihemaHardware]: Right low-speed feedforward reduction: 0.0000 duty (2.9 to 3.2 rad/s)
+[ros2_control_node-8] [INFO] [1797378595.100226769] [MinihemaHardware]: Reachable wheel speed: left 9.49 rad/s, right 10.00 rad/s (faster commands are scaled down keeping the left/right ratio)
+[ros2_control_node-8] [INFO] [1797378595.100255583] [MinihemaHardware]: Velocity estimation: timeout = 0.500 s, filter alpha = 0.35
+[ros2_control_node-8] [INFO] [1797378595.100322268] [resource_manager]: Successful initialization of hardware 'RealRobot'
+[ros2_control_node-8] [INFO] [1797378595.104496651] [resource_manager]: Loading hardware 'MPU6050' 
+[ros2_control_node-8] [INFO] [1797378595.112940434] [resource_manager]: Initialize hardware 'MPU6050' 
+[ros2_control_node-8] [INFO] [1797378595.116180145] [MPU6050Hardware]: Initializing...
+[ros2_control_node-8] [INFO] [1797378595.116284403] [MPU6050Hardware]: Finished initialization
+[ros2_control_node-8] [INFO] [1797378595.116332662] [resource_manager]: Successful initialization of hardware 'MPU6050'
+[ros2_control_node-8] [INFO] [1797378595.116775396] [resource_manager]: 'configure' hardware 'MPU6050' 
+[ros2_control_node-8] [INFO] [1797378595.116855858] [resource_manager]: Successful 'configure' of hardware 'MPU6050'
+[ros2_control_node-8] [INFO] [1797378595.116886950] [resource_manager]: 'activate' hardware 'MPU6050' 
+[ros2_control_node-8] [INFO] [1797378595.119506189] [MPU6050Hardware]: Starting controller ...
+[ros2_control_node-8] [INFO] [1797378595.119573762] [resource_manager]: Successful 'activate' of hardware 'MPU6050'
+[ros2_control_node-8] [INFO] [1797378595.119628391] [resource_manager]: 'configure' hardware 'RealRobot' 
+[ros2_control_node-8] [INFO] [1797378595.119655705] [MinihemaHardware]: Configuring motors and encoders...
+[ros2_control_node-8] [INFO] [1797378595.177753146] [MinihemaHardware]: Successfully configured motors and encoders!
+[ros2_control_node-8] [INFO] [1797378595.177984421] [resource_manager]: Successful 'configure' of hardware 'RealRobot'
+[ros2_control_node-8] [INFO] [1797378595.178081641] [resource_manager]: 'activate' hardware 'RealRobot' 
+[ros2_control_node-8] [INFO] [1797378595.178115048] [MinihemaHardware]: Starting controller ...
+[ros2_control_node-8] [INFO] [1797378595.178373267] [resource_manager]: Successful 'activate' of hardware 'RealRobot'
+[ros2_control_node-8] [INFO] [1797378595.239326296] [controller_manager]: update rate is 20 Hz
+[ros2_control_node-8] [INFO] [1797378595.243585622] [controller_manager]: Spawning controller_manager RT thread with scheduler priority: 50
+[ros2_control_node-8] [WARN] [1797378595.260620482] [controller_manager]: Could not enable FIFO RT scheduling policy: with error number <1>(Operation not permitted). See [https://control.ros.org/master/doc/ros2_control/controller_manager/doc/userdoc.html] for details on how to enable realtime scheduling.
+[ros2_control_node-8] [INFO] [1797378597.146908588] [controller_manager]: Loading controller 'joint_broadcaster'
+[spawner-9] [INFO] [1797378597.363910740] [spawner_imu_broadcaster]: waiting for service /controller_manager/list_controllers to become available...
+[spawner-10] [INFO] [1797378597.408908199] [spawner_joint_broadcaster]: [94mLoaded [1mjoint_broadcaster[0m
+[ros2_control_node-8] [INFO] [1797378597.415713730] [controller_manager]: Configuring controller 'joint_broadcaster'
+[ros2_control_node-8] [INFO] [1797378597.416090891] [joint_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[spawner-10] [INFO] [1797378597.566663321] [spawner_joint_broadcaster]: [92mConfigured and activated [1mjoint_broadcaster[0m
+[ros2_control_node-8] [INFO] [1797378597.639503692] [controller_manager]: Loading controller 'diff_controller'
+[INFO] [spawner-10]: process has finished cleanly [pid 28171]
+[spawner-11] [INFO] [1797378597.958972285] [spawner_diff_controller]: [94mLoaded [1mdiff_controller[0m
+[ros2_control_node-8] [INFO] [1797378597.965520542] [controller_manager]: Configuring controller 'diff_controller'
+[ros2_control_node-8] [WARN] [1797378597.975004257] [diff_controller]: Can't accept new commands. subscriber is inactive
+[ros2_control_node-8] [WARN] [1797378598.023890217] [diff_controller]: Can't accept new commands. subscriber is inactive
+[spawner-11] [INFO] [1797378598.117293430] [spawner_diff_controller]: [92mConfigured and activated [1mdiff_controller[0m
+[INFO] [spawner-11]: process has finished cleanly [pid 28173]
+[ros2_control_node-8] [INFO] [1797378598.627368487] [controller_manager]: Loading controller 'imu_broadcaster'
+[spawner-9] [INFO] [1797378598.716302949] [spawner_imu_broadcaster]: [94mLoaded [1mimu_broadcaster[0m
+[ros2_control_node-8] [INFO] [1797378598.722473008] [controller_manager]: Configuring controller 'imu_broadcaster'
+[spawner-9] [INFO] [1797378598.865991982] [spawner_imu_broadcaster]: [92mConfigured and activated [1mimu_broadcaster[0m
+[INFO] [spawner-9]: process has finished cleanly [pid 28169]
+[ros2_control_node-8] [INFO] [1797378601.811551037] [imu_broadcaster]: Gyro bias measured at rest: x=0.00024 y=0.00135 z=-0.00207 rad/s
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[robot_state_publisher-1] [INFO] [1797378867.312084002] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[teleop_node-4] [INFO] [1797378867.317613787] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [ros2_control_node-8]: sending signal 'SIGINT' to process[ros2_control_node-8]
+[INFO] [yaw_hold.py-7]: sending signal 'SIGINT' to process[yaw_hold.py-7]
+[INFO] [twist_mux-6]: sending signal 'SIGINT' to process[twist_mux-6]
+[ERROR] [ros2_control_node-8]: process has died [pid 28167, exit code -2, cmd '/opt/ros/humble/lib/controller_manager/ros2_control_node --ros-args --log-level MinihemaHardware:=info --ros-args --params-file /tmp/launch_params_b0i5yh0a --params-file /home/hemabot/hemabot_ros2/install/minihema_launch/share/minihema_launch/config/controllers.yaml'].
+[INFO] [rplidar_node-5]: sending signal 'SIGINT' to process[rplidar_node-5]
+[INFO] [teleop_node-4]: sending signal 'SIGINT' to process[teleop_node-4]
+[ERROR] [twist_mux-6]: process has died [pid 28088, exit code -2, cmd '/opt/ros/humble/lib/twist_mux/twist_mux --ros-args --params-file /home/hemabot/hemabot_ros2/install/d_hospital_teleop/share/d_hospital_teleop/config/twist_mux.yaml -r /cmd_vel_out:=/cmd_vel_mux'].
+[INFO] [teleop_node-4]: process has finished cleanly [pid 28080]
+[ERROR] [rplidar_node-5]: process has died [pid 28082, exit code -2, cmd '/opt/ros/humble/lib/rplidar_ros/rplidar_node --ros-args -r __node:=rplidar_node --params-file /tmp/launch_params_0tz96a9t'].
+[INFO] [joy_node-3]: sending signal 'SIGINT' to process[joy_node-3]
+[INFO] [joy_node-3]: process has finished cleanly [pid 28078]
+[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 28074]
+[INFO] [ekf_node-2]: sending signal 'SIGINT' to process[ekf_node-2]
+[INFO] [ekf_node-2]: process has finished cleanly [pid 28076]
+[ekf_node-2] [INFO] [1797378867.320466245] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[joy_node-3] [INFO] [1797378867.320467615] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[twist_mux-6] [INFO] [1797378867.327750408] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ros2_control_node-8] [INFO] [1797378867.332302003] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ros2_control_node-8] [INFO] [1797378867.332593671] [controller_manager]: Shutdown request received....
+[ros2_control_node-8] [INFO] [1797378867.332778654] [controller_manager]: Shutting down all controllers in the controller manager.
+[ros2_control_node-8] [INFO] [1797378867.332926303] [controller_manager]: Deactivating controller 'joint_broadcaster'
+[ros2_control_node-8] [INFO] [1797378867.333069970] [controller_manager]: Shutting down controller 'joint_broadcaster'
+[ros2_control_node-8] [INFO] [1797378867.333247711] [controller_manager]: Deactivating controller 'diff_controller'
+[ros2_control_node-8] [INFO] [1797378867.333382360] [controller_manager]: Shutting down controller 'diff_controller'
+[ros2_control_node-8] [INFO] [1797378867.333477731] [controller_manager]: Deactivating controller 'imu_broadcaster'
+[ros2_control_node-8] [INFO] [1797378867.333551731] [controller_manager]: Shutting down controller 'imu_broadcaster'
+[ros2_control_node-8] [INFO] [1797378867.333655250] [resource_manager]: 'deactivate' hardware 'MPU6050' 
+[ros2_control_node-8] [INFO] [1797378867.333727658] [MPU6050Hardware]: Stopping Controller...
+[ros2_control_node-8] [INFO] [1797378867.333767066] [resource_manager]: Successful 'deactivate' of hardware 'MPU6050'
+[ros2_control_node-8] [INFO] [1797378867.333790492] [resource_manager]: 'shutdown' hardware 'MPU6050' 
+[ros2_control_node-8] [INFO] [1797378867.333812788] [resource_manager]: Successful 'shutdown' of hardware 'MPU6050'
+[ros2_control_node-8] [INFO] [1797378867.333841399] [resource_manager]: 'deactivate' hardware 'RealRobot' 
+[ros2_control_node-8] [INFO] [1797378867.333867122] [MinihemaHardware]: Stopping Controller... Halting hardware!
+[ros2_control_node-8] [INFO] [1797378867.333896455] [resource_manager]: Successful 'deactivate' of hardware 'RealRobot'
+[ros2_control_node-8] [INFO] [1797378867.333915437] [resource_manager]: 'shutdown' hardware 'RealRobot' 
+[ros2_control_node-8] [INFO] [1797378867.333937011] [resource_manager]: Successful 'shutdown' of hardware 'RealRobot'
+[ros2_control_node-8] [INFO] [1797378867.333957493] [controller_manager]: Shutting down the controller manager.
+[rplidar_node-5] [INFO] [1797378867.662124519] [rplidar_node]: Stop motor
+[yaw_hold.py-7] Traceback (most recent call last):
+[yaw_hold.py-7]   File "/home/hemabot/hemabot_ros2/install/minihema_launch/lib/minihema_launch/yaw_hold.py", line 155, in <module>
+[yaw_hold.py-7]     main()
+[yaw_hold.py-7]   File "/home/hemabot/hemabot_ros2/install/minihema_launch/lib/minihema_launch/yaw_hold.py", line 150, in main
+[yaw_hold.py-7]     node.destroy_node()
+[yaw_hold.py-7]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1691, in destroy_node
+[yaw_hold.py-7]     self.destroy_service(self._services[0])
+[yaw_hold.py-7]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1615, in destroy_service
+[yaw_hold.py-7]     service.destroy()
+[yaw_hold.py-7]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/service.py", line 93, in destroy
+[yaw_hold.py-7]     self.__service.destroy_when_not_in_use()
+[yaw_hold.py-7] KeyboardInterrupt
+[ERROR] [yaw_hold.py-7]: process has died [pid 28104, exit code -2, cmd '/home/hemabot/hemabot_ros2/install/minihema_launch/lib/minihema_launch/yaw_hold.py --ros-args -r __node:=yaw_hold --params-file /tmp/launch_params_71sshehj -r ~/cmd_vel_in:=/cmd_vel_mux -r ~/cmd_vel_out:=/diff_controller/cmd_vel_unstamped'].

@@ -1,0 +1,11 @@
+[WARN] [1797376755.886300713] [robot_state_publisher]: No robot_description parameter, but command-line argument available.  Assuming argument is name of URDF file.  This backwards compatibility fallback will be removed in the future.
+[INFO] [1797376755.908351238] [robot_state_publisher]: got segment base_footprint
+[INFO] [1797376755.908589209] [robot_state_publisher]: got segment base_link
+[INFO] [1797376755.908652447] [robot_state_publisher]: got segment camera_link
+[INFO] [1797376755.908692242] [robot_state_publisher]: got segment camera_link_optical
+[INFO] [1797376755.908731055] [robot_state_publisher]: got segment caster_wheel
+[INFO] [1797376755.908767572] [robot_state_publisher]: got segment imu_link
+[INFO] [1797376755.908804496] [robot_state_publisher]: got segment left_wheel
+[INFO] [1797376755.908842106] [robot_state_publisher]: got segment lidar_link
+[INFO] [1797376755.908879623] [robot_state_publisher]: got segment right_wheel
+[INFO] [1797376822.294946922] [rclcpp]: signal_handler(SIGINT/SIGTERM)

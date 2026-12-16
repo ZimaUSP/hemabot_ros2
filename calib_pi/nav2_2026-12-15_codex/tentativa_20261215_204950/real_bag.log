@@ -1,0 +1,21 @@
+stdin is not a terminal device. Keyboard handling disabled.[INFO] [1797378807.796347775] [rosbag2_recorder]: Press SPACE for pausing/resuming
+[INFO] [1797378807.806742795] [rosbag2_storage]: Opened database '/home/hemabot/hemabot_ros2/calib_pi/nav2_2026-12-15_codex/tentativa_20261215_204950/real_bag_1797378805/real_bag_1797378805_0.db3' for READ_WRITE.
+[INFO] [1797378807.812129862] [rosbag2_recorder]: Listening for topics...
+[INFO] [1797378807.813148178] [rosbag2_recorder]: Recording...
+[INFO] [1797378807.816667574] [rosbag2_recorder]: Event publisher thread: Starting
+[INFO] [1797378808.534753298] [rosbag2_recorder]: Subscribed to topic '/amcl_pose'
+[INFO] [1797378808.558383401] [rosbag2_recorder]: Subscribed to topic '/tf'
+[INFO] [1797378808.687586974] [rosbag2_recorder]: Subscribed to topic '/cmd_vel_joy'
+[INFO] [1797378808.725010234] [rosbag2_recorder]: Subscribed to topic '/joint_states'
+[INFO] [1797378808.732828120] [rosbag2_recorder]: Subscribed to topic '/parada/liberado'
+[INFO] [1797378808.852808101] [rosbag2_recorder]: Subscribed to topic '/diff_controller/odom'
+[INFO] [1797378808.870039562] [rosbag2_recorder]: Subscribed to topic '/imu_broadcaster/imu'
+[INFO] [1797378810.008079721] [rosbag2_recorder]: Subscribed to topic '/scan'
+[INFO] [1797378810.012119433] [rosbag2_recorder]: Subscribed to topic '/tf_static'
+[INFO] [1797378811.479038613] [rosbag2_recorder]: Subscribed to topic '/odom'
+[INFO] [1797378812.532423552] [rosbag2_recorder]: Subscribed to topic '/diff_controller/cmd_vel_unstamped'
+[INFO] [1797378818.867877057] [rosbag2_recorder]: Subscribed to topic '/cmd_vel'
+[INFO] [1797378818.868083761] [rosbag2_recorder]: All requested topics are subscribed. Stopping discovery...
+[INFO] [1797378867.312232095] [rosbag2_cpp]: Writing remaining messages from cache to the bag. It may take a while
+[INFO] [1797378867.471412206] [rosbag2_recorder]: Event publisher thread: Exiting
+[INFO] [1797378867.471918227] [rosbag2_recorder]: Recording stopped

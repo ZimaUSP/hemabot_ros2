@@ -1,0 +1,5 @@
+partida x 0.26 y -0.45 rumo -3.9 | destino x -0.74 y -0.38 | livre a frente 3.92 m
+rota: 1.05 m, 41 pontos, desvio lateral max 7 cm
+aguardando a parada ser liberada (tecla r)...
+liberada: saindo em 3 s
+RESULTADO: CHEGOU | 8.6 s | odometria 0.93 m (max 0.93, lateral max 4 cm, giro max 9), giro -8.8 | erro ate o destino (AMCL) 13 cm, rumo -7.4 | rodas {'right_wheel_joint': -27.8, 'left_wheel_joint': -28.6}

@@ -17,6 +17,10 @@ ROOT_KEYS = frozenset({'schema_version', 'active_robot', 'mode', 'robots'})
 PROFILE_KEYS = frozenset({
     'description', 'geometry', 'drive', 'readiness', 'motion', 'simulation'
 })
+DRIVE_KEYS = frozenset({
+    'backend', 'logic_package', 'hardware_plugin', 'pulses_per_wheel_rev',
+    'control_rate_hz', 'calibration_status', 'gpio', 'electrical',
+})
 TOPIC_PATTERN = re.compile(
     r'^/[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*$'
 )
@@ -49,6 +53,8 @@ class DriveConfig:
     """Identificacao e parametros basicos do acionamento."""
 
     backend: str
+    logic_package: str
+    hardware_plugin: str | None
     pulses_per_wheel_rev: int
     control_rate_hz: float
     calibration_status: str
@@ -228,6 +234,9 @@ def _validate_geometry(value: Any, path: str) -> GeometryConfig:
 
 def _validate_drive(value: Any, path: str) -> DriveConfig:
     drive = _mapping(value, path)
+    unknown = set(drive) - DRIVE_KEYS
+    if unknown:
+        raise ConfigError(f'chaves desconhecidas em {path}: {", ".join(sorted(unknown))}')
     calibration_status = _nonempty_string(
         _required(drive, 'calibration_status', path),
         f'{path}.calibration_status',
@@ -235,8 +244,18 @@ def _validate_drive(value: Any, path: str) -> DriveConfig:
     if calibration_status not in SUPPORTED_CALIBRATION_STATES:
         allowed = ', '.join(sorted(SUPPORTED_CALIBRATION_STATES))
         raise ConfigError(f'{path}.calibration_status deve ser um de: {allowed}')
+    raw_hardware_plugin = drive.get('hardware_plugin')
+    hardware_plugin = None
+    if raw_hardware_plugin is not None:
+        hardware_plugin = _nonempty_string(
+            raw_hardware_plugin, f'{path}.hardware_plugin'
+        )
     return DriveConfig(
         backend=_nonempty_string(_required(drive, 'backend', path), f'{path}.backend'),
+        logic_package=_nonempty_string(
+            _required(drive, 'logic_package', path), f'{path}.logic_package'
+        ),
+        hardware_plugin=hardware_plugin,
         pulses_per_wheel_rev=_positive_integer(
             _required(drive, 'pulses_per_wheel_rev', path),
             f'{path}.pulses_per_wheel_rev',
@@ -464,6 +483,10 @@ def load_robot_config(path: str | Path) -> RobotConfig:
             raise ConfigError(
                 f'{active_robot} nao pode usar modo real com calibracao '
                 f'{profile.drive.calibration_status!r}'
+            )
+        if profile.drive.hardware_plugin is None:
+            raise ConfigError(
+                f'{active_robot} nao possui hardware_plugin para o modo real'
             )
     return RobotConfig(
         schema_version=schema_version,

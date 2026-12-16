@@ -1,0 +1,8 @@
+scan: 7.6 Hz, age=0.124s, max_gap=0.237s
+imu: 20.1 Hz, age=0.000s, max_gap=0.061s
+odom: 11.6 Hz, age=0.075s, max_gap=0.085s
+joints: 20.0 Hz, age=0.050s, max_gap=0.058s
+stop: 19.2 Hz, age=0.050s, max_gap=0.055s
+controller: 19.2 Hz, age=0.048s, max_gap=0.087s
+Physical forward corridor (-x), width 40cm: clearance=3.52m
+STATIONARY CHECK PASSED: fresh sensors, keyboard stopped, controller receives zero

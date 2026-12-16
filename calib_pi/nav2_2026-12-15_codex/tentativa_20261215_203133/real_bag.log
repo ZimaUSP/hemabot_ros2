@@ -1,0 +1,22 @@
+stdin is not a terminal device. Keyboard handling disabled.[INFO] [1797377711.558635899] [rosbag2_recorder]: Press SPACE for pausing/resuming
+[INFO] [1797377711.610132074] [rosbag2_storage]: Opened database '/home/hemabot/hemabot_ros2/calib_pi/nav2_2026-12-15_codex/tentativa_20261215_203133/real_bag_1797377709/real_bag_1797377709_0.db3' for READ_WRITE.
+[INFO] [1797377711.615569223] [rosbag2_recorder]: Listening for topics...
+[INFO] [1797377711.618908252] [rosbag2_recorder]: Event publisher thread: Starting
+[INFO] [1797377711.638163492] [rosbag2_recorder]: Subscribed to topic '/diff_controller/cmd_vel_unstamped'
+[INFO] [1797377711.641266291] [rosbag2_recorder]: Recording...
+[INFO] [1797377711.878717590] [rosbag2_recorder]: Subscribed to topic '/diff_controller/odom'
+[INFO] [1797377711.945339712] [rosbag2_recorder]: Subscribed to topic '/imu_broadcaster/imu'
+[INFO] [1797377712.024913085] [rosbag2_recorder]: Subscribed to topic '/joint_states'
+[WARN] [1797377712.046828815] [ROSBAG2_TRANSPORT]: Some, but not all, publishers on topic "/tf" are offering RMW_QOS_POLICY_DURABILITY_TRANSIENT_LOCAL. Falling back to RMW_QOS_POLICY_DURABILITY_VOLATILE as it will connect to all publishers. Previously-published latched messages will not be retrieved.
+[INFO] [1797377712.161120740] [rosbag2_recorder]: Subscribed to topic '/tf'
+[INFO] [1797377712.211000202] [rosbag2_recorder]: Subscribed to topic '/tf_static'
+[INFO] [1797377712.347303990] [rosbag2_recorder]: Subscribed to topic '/cmd_vel_joy'
+[INFO] [1797377712.514527786] [rosbag2_recorder]: Subscribed to topic '/parada/liberado'
+[INFO] [1797377712.559650304] [rosbag2_recorder]: Subscribed to topic '/scan'
+[INFO] [1797377712.796908107] [rosbag2_recorder]: Subscribed to topic '/amcl_pose'
+[INFO] [1797377713.828152867] [rosbag2_recorder]: Subscribed to topic '/odom'
+[INFO] [1797377723.267264818] [rosbag2_recorder]: Subscribed to topic '/cmd_vel'
+[INFO] [1797377723.267474102] [rosbag2_recorder]: All requested topics are subscribed. Stopping discovery...
+[INFO] [1797377820.462610382] [rosbag2_cpp]: Writing remaining messages from cache to the bag. It may take a while
+[INFO] [1797377820.571007093] [rosbag2_recorder]: Event publisher thread: Exiting
+[INFO] [1797377820.571530945] [rosbag2_recorder]: Recording stopped

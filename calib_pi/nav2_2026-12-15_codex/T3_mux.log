@@ -1,0 +1,3 @@
+[INFO] [1797376755.874971742] [twist_mux]: Topic handler 'topics.joystick' subscribed to topic 'cmd_vel_joy': timeout = 0.500000s , priority = 100.
+[INFO] [1797376755.880684142] [twist_mux]: Topic handler 'topics.navigation' subscribed to topic 'cmd_vel': timeout = 0.500000s , priority = 10.
+[INFO] [1797376822.297783249] [rclcpp]: signal_handler(SIGINT/SIGTERM)

@@ -1,0 +1,6 @@
+partida x 0.10 y -0.29 rumo 3.2 | destino x -0.90 y -0.35 | livre a frente 3.83 m
+rota: 1.02 m, 39 pontos, desvio lateral max 4 cm
+READY TO ASK OPERATOR: sensors and route checked; waiting for confirmation in chat
+aguardando a parada ser liberada (tecla r)...
+liberada: saindo em 3 s
+RESULTADO: IMU sem dados | 2.8 s | odometria 0.33 m (max 0.28, lateral max 1 cm, giro max 6), giro -5.7 | erro ate o destino (AMCL) 67 cm, rumo -3.1 | rodas {'left_wheel_joint': -9.9, 'right_wheel_joint': -9.9}

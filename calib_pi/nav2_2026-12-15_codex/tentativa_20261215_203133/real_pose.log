@@ -1,0 +1,3 @@
+posicao: x 0.11 y -0.31 rumo 3.0 | nota 0.99, 99% dos pontos a ate 15 cm da parede (354 pts)
+segunda opcao: nenhuma
+AMCL: x 0.08 y -0.31 rumo 3.4 | incerteza 0.18 m

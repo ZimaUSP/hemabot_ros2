@@ -1,0 +1,4 @@
+[INFO] [1797377984.666761290] [_ros2cli_26677]: waiting for service /controller_manager/list_controllers to become available...
+[92mimu_broadcaster  [0m minihema_launch/ValidImuBroadcaster            [92mactive[0m
+[92mdiff_controller  [0m diff_drive_controller/DiffDriveController      [92mactive[0m
+[92mjoint_broadcaster[0m joint_state_broadcaster/JointStateBroadcaster  [92mactive[0m

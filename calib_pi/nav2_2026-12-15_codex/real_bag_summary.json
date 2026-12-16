@@ -1,0 +1,332 @@
+[
+  {
+    "bag": "real_bag_1797377159",
+    "controller_commands": 612,
+    "nonzero_commands": 0,
+    "max_abs_linear_command": 0.0,
+    "max_abs_angular_command": 0.0,
+    "odometry_samples": 486,
+    "odometry_displacement_m": 0.0,
+    "topic_timing": {
+      "/odom": {
+        "count": 486,
+        "first_ns": 1797377161755387954,
+        "last_ns": 1797377202504011644,
+        "max_gap_s": 0.372013637
+      },
+      "/tf_static": {
+        "count": 1,
+        "first_ns": 1797377161806061901,
+        "last_ns": 1797377161806061901,
+        "max_gap_s": 0.0
+      },
+      "/tf": {
+        "count": 1283,
+        "first_ns": 1797377161836721600,
+        "last_ns": 1797377202528816043,
+        "max_gap_s": 0.363416765
+      },
+      "/scan": {
+        "count": 297,
+        "first_ns": 1797377162528691531,
+        "last_ns": 1797377202457538288,
+        "max_gap_s": 0.387475156
+      },
+      "/diff_controller/odom": {
+        "count": 780,
+        "first_ns": 1797377162572301640,
+        "last_ns": 1797377202528859819,
+        "max_gap_s": 0.202821939
+      },
+      "/imu_broadcaster/imu": {
+        "count": 779,
+        "first_ns": 1797377162572318232,
+        "last_ns": 1797377202521054120,
+        "max_gap_s": 0.203988123
+      },
+      "/joint_states": {
+        "count": 780,
+        "first_ns": 1797377162572333935,
+        "last_ns": 1797377202521139580,
+        "max_gap_s": 0.202789941
+      },
+      "/diff_controller/cmd_vel_unstamped": {
+        "count": 612,
+        "first_ns": 1797377162584029895,
+        "last_ns": 1797377202531646218,
+        "max_gap_s": 0.474285593
+      },
+      "/cmd_vel_joy": {
+        "count": 745,
+        "first_ns": 1797377162630189304,
+        "last_ns": 1797377202518174169,
+        "max_gap_s": 0.327550449
+      },
+      "/parada/liberado": {
+        "count": 744,
+        "first_ns": 1797377162681654340,
+        "last_ns": 1797377202518344551,
+        "max_gap_s": 0.327553671
+      },
+      "/amcl_pose": {
+        "count": 1,
+        "first_ns": 1797377163041261270,
+        "last_ns": 1797377163041261270,
+        "max_gap_s": 0.0
+      }
+    },
+    "last_controller_command": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "bag": "real_bag_1797377709",
+    "controller_commands": 1669,
+    "nonzero_commands": 0,
+    "max_abs_linear_command": 0.0,
+    "max_abs_angular_command": 0.0,
+    "odometry_samples": 1273,
+    "odometry_displacement_m": 0.0,
+    "topic_timing": {
+      "/diff_controller/cmd_vel_unstamped": {
+        "count": 1669,
+        "first_ns": 1797377711822092201,
+        "last_ns": 1797377803561677374,
+        "max_gap_s": 0.339448064
+      },
+      "/tf_static": {
+        "count": 1,
+        "first_ns": 1797377712233074289,
+        "last_ns": 1797377712233074289,
+        "max_gap_s": 0.0
+      },
+      "/tf": {
+        "count": 3415,
+        "first_ns": 1797377712246458386,
+        "last_ns": 1797377820209041359,
+        "max_gap_s": 0.14750188
+      },
+      "/diff_controller/odom": {
+        "count": 2117,
+        "first_ns": 1797377713447244441,
+        "last_ns": 1797377820191836656,
+        "max_gap_s": 0.158400432
+      },
+      "/imu_broadcaster/imu": {
+        "count": 2117,
+        "first_ns": 1797377713447305591,
+        "last_ns": 1797377820191952827,
+        "max_gap_s": 0.158392469
+      },
+      "/joint_states": {
+        "count": 2118,
+        "first_ns": 1797377713447324295,
+        "last_ns": 1797377820191984032,
+        "max_gap_s": 0.158393654
+      },
+      "/amcl_pose": {
+        "count": 1,
+        "first_ns": 1797377713459975759,
+        "last_ns": 1797377713459975759,
+        "max_gap_s": 0.0
+      },
+      "/scan": {
+        "count": 803,
+        "first_ns": 1797377713462361758,
+        "last_ns": 1797377820207029735,
+        "max_gap_s": 0.279609602
+      },
+      "/cmd_vel_joy": {
+        "count": 1715,
+        "first_ns": 1797377713482344634,
+        "last_ns": 1797377803560474203,
+        "max_gap_s": 0.161953616
+      },
+      "/parada/liberado": {
+        "count": 2033,
+        "first_ns": 1797377713482465693,
+        "last_ns": 1797377820168058468,
+        "max_gap_s": 0.161915281
+      },
+      "/odom": {
+        "count": 1273,
+        "first_ns": 1797377713841544965,
+        "last_ns": 1797377820175583838,
+        "max_gap_s": 0.251635231
+      }
+    },
+    "last_controller_command": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "bag": "real_bag_1797378180",
+    "controller_commands": 408,
+    "nonzero_commands": 54,
+    "max_abs_linear_command": 0.12,
+    "max_abs_angular_command": 0.32803834344920507,
+    "odometry_samples": 1062,
+    "odometry_displacement_m": 0.3302591409250374,
+    "topic_timing": {
+      "/diff_controller/cmd_vel_unstamped": {
+        "count": 408,
+        "first_ns": 1797378182695741728,
+        "last_ns": 1797378270733199122,
+        "max_gap_s": 74.863130182
+      },
+      "/cmd_vel_joy": {
+        "count": 471,
+        "first_ns": 1797378182831747998,
+        "last_ns": 1797378270723256542,
+        "max_gap_s": 77.657075262
+      },
+      "/parada/liberado": {
+        "count": 1735,
+        "first_ns": 1797378182883114057,
+        "last_ns": 1797378273095077434,
+        "max_gap_s": 0.340020708
+      },
+      "/amcl_pose": {
+        "count": 2,
+        "first_ns": 1797378183959583624,
+        "last_ns": 1797378269123277524,
+        "max_gap_s": 85.1636939
+      },
+      "/tf": {
+        "count": 2857,
+        "first_ns": 1797378184024269354,
+        "last_ns": 1797378273077650289,
+        "max_gap_s": 0.342280611
+      },
+      "/odom": {
+        "count": 1062,
+        "first_ns": 1797378184161276242,
+        "last_ns": 1797378273077720042,
+        "max_gap_s": 0.384554513
+      },
+      "/scan": {
+        "count": 665,
+        "first_ns": 1797378184535375532,
+        "last_ns": 1797378272962049791,
+        "max_gap_s": 0.342704351
+      },
+      "/tf_static": {
+        "count": 1,
+        "first_ns": 1797378184885774250,
+        "last_ns": 1797378184885774250,
+        "max_gap_s": 0.0
+      },
+      "/diff_controller/odom": {
+        "count": 1739,
+        "first_ns": 1797378185018590962,
+        "last_ns": 1797378273063680538,
+        "max_gap_s": 0.205801539
+      },
+      "/imu_broadcaster/imu": {
+        "count": 1729,
+        "first_ns": 1797378185068283424,
+        "last_ns": 1797378273063766716,
+        "max_gap_s": 0.604005841
+      },
+      "/joint_states": {
+        "count": 1738,
+        "first_ns": 1797378185115033128,
+        "last_ns": 1797378273063790325,
+        "max_gap_s": 0.205627728
+      },
+      "/cmd_vel": {
+        "count": 66,
+        "first_ns": 1797378266556361519,
+        "last_ns": 1797378269804427419,
+        "max_gap_s": 0.053269327
+      }
+    },
+    "last_controller_command": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "bag": "real_bag_1797378805",
+    "controller_commands": 974,
+    "nonzero_commands": 0,
+    "max_abs_linear_command": 0.0,
+    "max_abs_angular_command": 0.0,
+    "odometry_samples": 648,
+    "odometry_displacement_m": 0.0,
+    "topic_timing": {
+      "/amcl_pose": {
+        "count": 1,
+        "first_ns": 1797378808544613373,
+        "last_ns": 1797378808544613373,
+        "max_gap_s": 0.0
+      },
+      "/tf": {
+        "count": 1825,
+        "first_ns": 1797378808584336064,
+        "last_ns": 1797378867288042186,
+        "max_gap_s": 0.205465421
+      },
+      "/cmd_vel_joy": {
+        "count": 1110,
+        "first_ns": 1797378808705460677,
+        "last_ns": 1797378867305949362,
+        "max_gap_s": 0.220137481
+      },
+      "/parada/liberado": {
+        "count": 1109,
+        "first_ns": 1797378808760573287,
+        "last_ns": 1797378867306006807,
+        "max_gap_s": 0.220111778
+      },
+      "/joint_states": {
+        "count": 1145,
+        "first_ns": 1797378808778238137,
+        "last_ns": 1797378867262003454,
+        "max_gap_s": 0.181530289
+      },
+      "/diff_controller/odom": {
+        "count": 1142,
+        "first_ns": 1797378808869787117,
+        "last_ns": 1797378867261816046,
+        "max_gap_s": 0.180862028
+      },
+      "/imu_broadcaster/imu": {
+        "count": 1143,
+        "first_ns": 1797378808869814246,
+        "last_ns": 1797378867261900769,
+        "max_gap_s": 0.18081151
+      },
+      "/scan": {
+        "count": 429,
+        "first_ns": 1797378810177982986,
+        "last_ns": 1797378867209455006,
+        "max_gap_s": 0.301964098
+      },
+      "/tf_static": {
+        "count": 1,
+        "first_ns": 1797378811268146844,
+        "last_ns": 1797378811268146844,
+        "max_gap_s": 0.0
+      },
+      "/diff_controller/cmd_vel_unstamped": {
+        "count": 974,
+        "first_ns": 1797378812717270496,
+        "last_ns": 1797378867308228688,
+        "max_gap_s": 0.20942623
+      },
+      "/odom": {
+        "count": 648,
+        "first_ns": 1797378813212001743,
+        "last_ns": 1797378867288114965,
+        "max_gap_s": 0.170490407
+      }
+    },
+    "last_controller_command": [
+      0.0,
+      0.0
+    ]
+  }
+]

@@ -17,6 +17,8 @@ robots:
       source: minihema_launch/config/controllers.yaml
     drive:
       backend: minihema_l298n
+      logic_package: firmware_minihema
+      hardware_plugin: firmware_minihema/MinihemaHardware
       pulses_per_wheel_rev: 12
       control_rate_hz: 20
       calibration_status: validated
@@ -67,6 +69,9 @@ robots:
       source: hema_description/config/cad_parameters.yaml
     drive:
       backend: bicycle_analog
+      logic_package: hema_bicycle_backend
+      # Sera preenchido somente quando existir I/O GPIO/PWM validado.
+      hardware_plugin: null
       pulses_per_wheel_rev: 15
       control_rate_hz: 100
       calibration_status: pending

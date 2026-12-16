@@ -1,0 +1,83 @@
+[INFO] [launch]: All log files can be found below /home/hemabot/.ros/log/2026-12-15-20-17-09-237123-hemabot-23153
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [map_server-1]: process started with pid [23189]
+[INFO] [amcl-2]: process started with pid [23191]
+[INFO] [lifecycle_manager-3]: process started with pid [23193]
+[lifecycle_manager-3] [INFO] [1797376630.268958311] [lifecycle_manager_localization]: Creating
+[lifecycle_manager-3] [INFO] [1797376630.295760358] [lifecycle_manager_localization]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[amcl-2] [INFO] [1797376630.317135833] [amcl]: 
+[amcl-2] 	amcl lifecycle node launched. 
+[amcl-2] 	Waiting on external lifecycle transitions to activate
+[amcl-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[amcl-2] [INFO] [1797376630.321804770] [amcl]: Creating
+[map_server-1] [INFO] [1797376630.363675646] [map_server]: 
+[map_server-1] 	map_server lifecycle node launched. 
+[map_server-1] 	Waiting on external lifecycle transitions to activate
+[map_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[map_server-1] [INFO] [1797376630.364991812] [map_server]: Creating
+[lifecycle_manager-3] [INFO] [1797376630.368885784] [lifecycle_manager_localization]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-3] [INFO] [1797376630.370172530] [lifecycle_manager_localization]: [34m[1mConfiguring map_server[0m[0m
+[map_server-1] [INFO] [1797376630.371243655] [map_server]: Configuring
+[map_server-1] [INFO] [1797376630.371451074] [map_io]: Loading yaml file: /home/hemabot/hemabot_ros2/calib_pi/mapeamento_2026-12-15/mapa_volta3_5cm.yaml
+[map_server-1] [INFO] [1797376630.372302060] [map_io]: resolution: 0.05
+[map_server-1] [INFO] [1797376630.372382247] [map_io]: origin[0]: -3.9
+[map_server-1] [INFO] [1797376630.372450011] [map_io]: origin[1]: -10.1
+[map_server-1] [INFO] [1797376630.372478782] [map_io]: origin[2]: 0
+[map_server-1] [INFO] [1797376630.372502870] [map_io]: free_thresh: 0.25
+[map_server-1] [INFO] [1797376630.372528309] [map_io]: occupied_thresh: 0.65
+[map_server-1] [INFO] [1797376630.372556636] [map_io]: mode: trinary
+[map_server-1] [INFO] [1797376630.372581075] [map_io]: negate: 0
+[map_server-1] [INFO] [1797376630.373349246] [map_io]: Loading image_file: /home/hemabot/hemabot_ros2/calib_pi/mapeamento_2026-12-15/mapa_volta3_5cm.pgm
+[map_server-1] [INFO] [1797376630.393071626] [map_io]: Read map /home/hemabot/hemabot_ros2/calib_pi/mapeamento_2026-12-15/mapa_volta3_5cm.pgm: 125 X 367 map @ 0.05 m/cell
+[lifecycle_manager-3] [INFO] [1797376630.414300983] [lifecycle_manager_localization]: [34m[1mConfiguring amcl[0m[0m
+[amcl-2] [INFO] [1797376630.415084391] [amcl]: Configuring
+[amcl-2] [INFO] [1797376630.415324785] [amcl]: initTransforms
+[amcl-2] [INFO] [1797376630.441818361] [amcl]: initPubSub
+[amcl-2] [INFO] [1797376630.454514506] [amcl]: Subscribed to map topic.
+[lifecycle_manager-3] [INFO] [1797376630.465014024] [lifecycle_manager_localization]: [34m[1mActivating map_server[0m[0m
+[map_server-1] [INFO] [1797376630.465492071] [map_server]: Activating
+[map_server-1] [INFO] [1797376630.466428928] [map_server]: Creating bond (map_server) to lifecycle manager.
+[amcl-2] [INFO] [1797376630.467010250] [amcl]: Received a 125 X 367 map @ 0.050 m/pix
+[lifecycle_manager-3] [INFO] [1797376630.585164104] [lifecycle_manager_localization]: Server map_server connected with bond.
+[lifecycle_manager-3] [INFO] [1797376630.585428752] [lifecycle_manager_localization]: [34m[1mActivating amcl[0m[0m
+[amcl-2] [INFO] [1797376630.586233563] [amcl]: Activating
+[amcl-2] [INFO] [1797376630.586400065] [amcl]: Creating bond (amcl) to lifecycle manager.
+[amcl-2] [INFO] [1797376630.675686846] [amcl]: createLaserObject
+[lifecycle_manager-3] [INFO] [1797376630.700281102] [lifecycle_manager_localization]: Server amcl connected with bond.
+[lifecycle_manager-3] [INFO] [1797376630.700489040] [lifecycle_manager_localization]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-3] [INFO] [1797376630.700594017] [lifecycle_manager_localization]: [34m[1mCreating bond timer...[0m[0m
+[amcl-2] [WARN] [1797376632.498096609] [amcl]: AMCL cannot publish a pose or update the transform. Please set the initial pose...
+[amcl-2] [WARN] [1797376634.576526225] [amcl]: AMCL cannot publish a pose or update the transform. Please set the initial pose...
+[amcl-2] [WARN] [1797376636.675963253] [amcl]: AMCL cannot publish a pose or update the transform. Please set the initial pose...
+[amcl-2] [WARN] [1797376638.735373328] [amcl]: AMCL cannot publish a pose or update the transform. Please set the initial pose...
+[amcl-2] [INFO] [1797376639.801765161] [amcl]: initialPoseReceived
+[amcl-2] [WARN] [1797376639.802208779] [amcl]: Failed to transform initial pose in time (Lookup would require extrapolation into the future.  Requested time 1797376639.801955 but the latest data is at time 1797376639.777039, when looking up transform from frame [base_footprint] to frame [odom])
+[amcl-2] [INFO] [1797376639.802344419] [amcl]: Setting pose (1797376639.802341): 0.250 -0.440 -0.066
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [lifecycle_manager-3]: sending signal 'SIGINT' to process[lifecycle_manager-3]
+[INFO] [amcl-2]: sending signal 'SIGINT' to process[amcl-2]
+[INFO] [map_server-1]: sending signal 'SIGINT' to process[map_server-1]
+[map_server-1] [INFO] [1797376682.006681681] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[map_server-1] [INFO] [1797376682.006925744] [map_server]: Running Nav2 LifecycleNode rcl preshutdown (map_server)
+[map_server-1] [INFO] [1797376682.007117813] [map_server]: Deactivating
+[map_server-1] [INFO] [1797376682.007189471] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[map_server-1] [INFO] [1797376682.028330699] [map_server]: Cleaning up
+[map_server-1] [INFO] [1797376682.028554672] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[lifecycle_manager-3] [INFO] [1797376682.006713640] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-3] [INFO] [1797376682.006902987] [lifecycle_manager_localization]: Running Nav2 LifecycleManager rcl preshutdown (lifecycle_manager_localization)
+[lifecycle_manager-3] [INFO] [1797376682.007028065] [lifecycle_manager_localization]: [34m[1mTerminating bond timer...[0m[0m
+[amcl-2] [INFO] [1797376682.038788854] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[amcl-2] [INFO] [1797376682.039090133] [amcl]: Running Nav2 LifecycleNode rcl preshutdown (amcl)
+[amcl-2] [INFO] [1797376682.039297682] [amcl]: Deactivating
+[amcl-2] [INFO] [1797376682.039436924] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[amcl-2] [INFO] [1797376682.060151111] [amcl]: Cleaning up
+[map_server-1] [INFO] [1797376682.086488430] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[map_server-1] [INFO] [1797376682.329455471] [map_server]: Destroying
+[lifecycle_manager-3] [INFO] [1797376682.336932785] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-3] [INFO] [1797376682.337876004] [lifecycle_manager_localization]: Destroying lifecycle_manager_localization
+[amcl-2] [INFO] [1797376682.383552510] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[amcl-2] [INFO] [1797376682.399565676] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[amcl-2] [INFO] [1797376682.406108511] [amcl]: Destroying
+[INFO] [lifecycle_manager-3]: process has finished cleanly [pid 23193]
+[INFO] [amcl-2]: process has finished cleanly [pid 23191]
+[INFO] [map_server-1]: process has finished cleanly [pid 23189]

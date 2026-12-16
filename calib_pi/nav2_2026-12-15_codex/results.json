@@ -1,0 +1,20 @@
+[
+  {
+    "variant": "T1",
+    "returncode": 0,
+    "output": "partida x 0.26 y -0.45 rumo -3.9 | destino x -0.74 y -0.38 | livre a frente 3.92 m\nrota: 1.05 m, 41 pontos, desvio lateral max 7 cm\naguardando a parada ser liberada (tecla r)...\nliberada: saindo em 3 s\nRESULTADO: CHEGOU | 8.6 s | odometria 0.93 m (max 0.93, lateral max 4 cm, giro max 9), giro -8.8 | erro ate o destino (AMCL) 13 cm, rumo -7.4 | rodas {'right_wheel_joint': -27.8, 'left_wheel_joint': -28.6}\n",
+    "stderr": ""
+  },
+  {
+    "variant": "T2",
+    "returncode": 0,
+    "output": "partida x 0.26 y -0.45 rumo -3.9 | destino x -0.74 y -0.38 | livre a frente 3.92 m\nrota: 1.05 m, 41 pontos, desvio lateral max 7 cm\naguardando a parada ser liberada (tecla r)...\nliberada: saindo em 3 s\nRESULTADO: navegacao desistiu (status 6) | 16.8 s | odometria 0.68 m (max 0.68, lateral max 3 cm, giro max 8), giro +0.9 | erro ate o destino (AMCL) 36 cm, rumo +5.0 | rodas {'right_wheel_joint': -20.5, 'left_wheel_joint': -20.5}\n",
+    "stderr": ""
+  },
+  {
+    "variant": "T3",
+    "returncode": 0,
+    "output": "partida x 0.26 y -0.45 rumo -3.9 | destino x -0.74 y -0.38 | livre a frente 3.92 m\nrota: 1.05 m, 41 pontos, desvio lateral max 7 cm\naguardando a parada ser liberada (tecla r)...\nliberada: saindo em 3 s\nRESULTADO: navegacao desistiu (status 6) | 19.8 s | odometria 0.72 m (max 0.72, lateral max 3 cm, giro max 8), giro +2.7 | erro ate o destino (AMCL) 30 cm, rumo -0.0 | rodas {'right_wheel_joint': -21.7, 'left_wheel_joint': -21.5}\n",
+    "stderr": ""
+  }
+]
