@@ -48,7 +48,8 @@
   <xacro:property name="command_interface" value="$(arg command_interface)"/>
   <xacro:property name="inertia_mode" value="$(arg inertia_mode)"/>
   <!-- Rejeitar selecoes invalidas antes de produzir uma descricao incompleta. -->
-  <xacro:property name="backend_valid" value="${dict(harmonic=1, classic=1, none=1)[backend]}"/>
+  <xacro:property name="backend_valid"
+    value="${dict(harmonic=1, classic=1, hardware_fake=1, none=1)[backend]}"/>
   <xacro:property name="interface_valid" value="${dict(position=1, velocity=1, effort=1)[command_interface]}"/>
   <xacro:property name="inertia_valid" value="${dict(mesh=1, primitive=1)[inertia_mode]}"/>
   <xacro:property name="mass_scale" value="${float('$(arg mass_scale)') * backend_valid * interface_valid * inertia_valid}"/>

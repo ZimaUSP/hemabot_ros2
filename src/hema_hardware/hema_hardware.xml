@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<library path="hema_hardware">
+  <class
+    name="hema_hardware/DifferentialDriveHardware"
+    type="hema_hardware::DifferentialDriveHardware"
+    base_class_type="hardware_interface::SystemInterface">
+    <description>Adaptador diferencial comum; somente bicycle_fake esta habilitado.</description>
+  </class>
+</library>

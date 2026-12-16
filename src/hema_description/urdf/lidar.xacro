@@ -32,7 +32,7 @@
       <origin xyz="$(arg lidar_xyz)" rpy="0 0 $(arg lidar_yaw)"/>
     </joint>
 
-    <xacro:if value="${backend != 'none'}">
+    <xacro:if value="${backend == 'classic' or backend == 'harmonic'}">
       <gazebo reference="lidar_joint">
         <preserveFixedJoint>true</preserveFixedJoint>
       </gazebo>

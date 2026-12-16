@@ -24,7 +24,8 @@
   <!-- Rodas continuous: nao ha batentes de posicao. Limites de velocidade e
        torque permanecem na junta URDF e na interface de comando correspondente.
        A resposta do motor e idealizada: nao representa um motor identificado. -->
-  <xacro:macro name="hema_control_joint" params="joint command_interface wheel_effort wheel_velocity">
+  <xacro:macro name="hema_control_joint"
+    params="joint command_interface wheel_effort wheel_velocity include_effort_state:=true">
     <joint name="${joint}">
       <command_interface name="${command_interface}">
         <xacro:if value="${command_interface == 'velocity'}">
@@ -40,7 +41,9 @@
         <param name="initial_value">0.0</param>
       </state_interface>
       <state_interface name="velocity"/>
-      <state_interface name="effort"/>
+      <xacro:if value="${include_effort_state}">
+        <state_interface name="effort"/>
+      </xacro:if>
     </joint>
   </xacro:macro>
 
@@ -61,24 +64,28 @@
   <xacro:macro name="hema_gazebo_config" params="backend command_interface controllers_file wheel_effort wheel_velocity wheel_mu caster_mu contact_kp contact_kd articulate_slides:=false">
     <!-- backend=none produz apenas URDF: nao carrega plugins nem ros2_control. -->
     <xacro:if value="${backend != 'none'}">
-      <xacro:hema_contact link="base_link" backend="${backend}" mu="0.5"
-                          contact_kp="${contact_kp}" contact_kd="${contact_kd}"/>
-      <xacro:hema_contact link="left_wheel_link" backend="${backend}" mu="${wheel_mu}"
-                          contact_kp="${contact_kp}" contact_kd="${contact_kd}" classic_material="Gazebo/Black"/>
-      <xacro:hema_contact link="right_wheel_link" backend="${backend}" mu="${wheel_mu}"
-                          contact_kp="${contact_kp}" contact_kd="${contact_kd}" classic_material="Gazebo/Black"/>
-      <xacro:hema_contact link="caster_front_left_wheel_link" backend="${backend}" mu="${caster_mu}"
-                          contact_kp="${contact_kp}" contact_kd="${contact_kd}" classic_material="Gazebo/Black"/>
-      <xacro:hema_contact link="caster_front_right_wheel_link" backend="${backend}" mu="${caster_mu}"
-                          contact_kp="${contact_kp}" contact_kd="${contact_kd}" classic_material="Gazebo/Black"/>
-      <xacro:hema_contact link="caster_rear_left_wheel_link" backend="${backend}" mu="${caster_mu}"
-                          contact_kp="${contact_kp}" contact_kd="${contact_kd}" classic_material="Gazebo/Black"/>
-      <xacro:hema_contact link="caster_rear_right_wheel_link" backend="${backend}" mu="${caster_mu}"
-                          contact_kp="${contact_kp}" contact_kd="${contact_kd}" classic_material="Gazebo/Black"/>
+      <xacro:if value="${backend == 'classic' or backend == 'harmonic'}">
+        <xacro:hema_contact link="base_link" backend="${backend}" mu="0.5"
+                            contact_kp="${contact_kp}" contact_kd="${contact_kd}"/>
+        <xacro:hema_contact link="left_wheel_link" backend="${backend}" mu="${wheel_mu}"
+                            contact_kp="${contact_kp}" contact_kd="${contact_kd}" classic_material="Gazebo/Black"/>
+        <xacro:hema_contact link="right_wheel_link" backend="${backend}" mu="${wheel_mu}"
+                            contact_kp="${contact_kp}" contact_kd="${contact_kd}" classic_material="Gazebo/Black"/>
+        <xacro:hema_contact link="caster_front_left_wheel_link" backend="${backend}" mu="${caster_mu}"
+                            contact_kp="${contact_kp}" contact_kd="${contact_kd}" classic_material="Gazebo/Black"/>
+        <xacro:hema_contact link="caster_front_right_wheel_link" backend="${backend}" mu="${caster_mu}"
+                            contact_kp="${contact_kp}" contact_kd="${contact_kd}" classic_material="Gazebo/Black"/>
+        <xacro:hema_contact link="caster_rear_left_wheel_link" backend="${backend}" mu="${caster_mu}"
+                            contact_kp="${contact_kp}" contact_kd="${contact_kd}" classic_material="Gazebo/Black"/>
+        <xacro:hema_contact link="caster_rear_right_wheel_link" backend="${backend}" mu="${caster_mu}"
+                            contact_kp="${contact_kp}" contact_kd="${contact_kd}" classic_material="Gazebo/Black"/>
+      </xacro:if>
 
       <!-- As cores RGBA de materials.xacro sao preservadas no Harmonic.
            Scripts de material Gazebo/* sao aplicados somente no Classic. -->
-      <ros2_control name="HemaSimulationSystem" type="system">
+      <ros2_control
+        name="${'HemaHardwareSystem' if backend == 'hardware_fake' else 'HemaSimulationSystem'}"
+        type="system">
         <hardware>
           <xacro:if value="${backend == 'harmonic'}">
             <plugin>gz_ros2_control/GazeboSimSystem</plugin>
@@ -86,20 +93,32 @@
           <xacro:if value="${backend == 'classic'}">
             <plugin>gazebo_ros2_control/GazeboSystem</plugin>
           </xacro:if>
+          <xacro:if value="${backend == 'hardware_fake'}">
+            <plugin>hema_hardware/DifferentialDriveHardware</plugin>
+            <param name="backend">bicycle_fake</param>
+            <param name="left_wheel_name">left_wheel_joint</param>
+            <param name="right_wheel_name">right_wheel_joint</param>
+            <param name="fake_maximum_acceleration_rad_s2">20.0</param>
+            <param name="command_timeout_s">0.5</param>
+          </xacro:if>
         </hardware>
         <xacro:hema_control_joint joint="left_wheel_joint" command_interface="${command_interface}"
-                                 wheel_effort="${wheel_effort}" wheel_velocity="${wheel_velocity}"/>
+                                 wheel_effort="${wheel_effort}" wheel_velocity="${wheel_velocity}"
+                                 include_effort_state="${backend != 'hardware_fake'}"/>
         <xacro:hema_control_joint joint="right_wheel_joint" command_interface="${command_interface}"
-                                 wheel_effort="${wheel_effort}" wheel_velocity="${wheel_velocity}"/>
-        <xacro:hema_caster_joint_states corner="front_left"/>
-        <xacro:hema_caster_joint_states corner="front_right"/>
-        <xacro:hema_caster_joint_states corner="rear_left"/>
-        <xacro:hema_caster_joint_states corner="rear_right"/>
-        <xacro:if value="${articulate_slides}">
-          <xacro:hema_passive_joint_state joint="slide_left_middle_joint"/>
-          <xacro:hema_passive_joint_state joint="slide_left_inner_joint"/>
-          <xacro:hema_passive_joint_state joint="slide_right_middle_joint"/>
-          <xacro:hema_passive_joint_state joint="slide_right_inner_joint"/>
+                                 wheel_effort="${wheel_effort}" wheel_velocity="${wheel_velocity}"
+                                 include_effort_state="${backend != 'hardware_fake'}"/>
+        <xacro:if value="${backend == 'classic' or backend == 'harmonic'}">
+          <xacro:hema_caster_joint_states corner="front_left"/>
+          <xacro:hema_caster_joint_states corner="front_right"/>
+          <xacro:hema_caster_joint_states corner="rear_left"/>
+          <xacro:hema_caster_joint_states corner="rear_right"/>
+          <xacro:if value="${articulate_slides}">
+            <xacro:hema_passive_joint_state joint="slide_left_middle_joint"/>
+            <xacro:hema_passive_joint_state joint="slide_left_inner_joint"/>
+            <xacro:hema_passive_joint_state joint="slide_right_middle_joint"/>
+            <xacro:hema_passive_joint_state joint="slide_right_inner_joint"/>
+          </xacro:if>
         </xacro:if>
       </ros2_control>
 

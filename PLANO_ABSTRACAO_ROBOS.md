@@ -298,6 +298,11 @@ Estado atual nesta branch: `hema_drive_core` contém o contrato C++ puro e
 interface elétrica `BicycleIo` continua abstrata; ainda não há GPIO/PWM nem plugin
 `ros2_control` do Hemazão. O perfil registra `hardware_plugin: null` e permanece bloqueado.
 
+O pacote `hema_hardware` agora fornece o `SystemInterface` comum e uma I/O
+`bicycle_fake` para testes de ciclo de vida. A variante Xacro `backend:=hardware_fake`
+liga esse plugin somente às duas rodas. O identificador físico `bicycle_analog` é recusado
+explicitamente e não altera o bloqueio do perfil real.
+
 ## 9. Sequência de implementação e critérios de aceite
 
 | Etapa | Entrega | Critério para avançar |

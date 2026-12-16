@@ -4,6 +4,10 @@ Descrição pronta para compilar, com as malhas incluídas no Git. Não é neces
 
 Este pacote representa o Hema V4 e é independente dos pacotes `d_hospital_*`/MiniHema do repositório. Ele oferece simulação, controle direto das rodas e um LiDAR 2D de 180°. Não substitui os drivers do robô físico nem inclui navegação ou odometria.
 
+Além dos backends de simulação, `backend:=hardware_fake command_interface:=velocity` gera uma
+descrição `ros2_control` com `hema_hardware/DifferentialDriveHardware`. Essa variante usa somente
+I/O em memória para ensaiar o ciclo de vida; `bicycle_analog` físico continua indisponível.
+
 ## Instalar e abrir
 
 Use Ubuntu 22.04 com ROS 2 Humble/Gazebo Classic ou Ubuntu 24.04 com ROS 2 Jazzy/Gazebo Harmonic. No Windows, execute dentro da distribuição Ubuntu correspondente no WSL; a interface gráfica precisa de WSLg ou servidor X.
