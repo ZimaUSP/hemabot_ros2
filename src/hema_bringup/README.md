@@ -67,3 +67,16 @@ Exemplo:
 ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist \
   "{linear: {x: 0.1}, angular: {z: 0.0}}"
 ```
+
+## Ensaio integrado do hardware falso do Hemazao
+
+O launch dedicado abaixo inicia `ros2_control_node`, `joint_state_broadcaster`,
+`diff_controller` e `motion_gateway` sem Gazebo e sem acessar GPIO/PWM:
+
+```bash
+ros2 launch hema_bringup hardware_fake.launch.py
+```
+
+Ele usa `hema_hardware/DifferentialDriveHardware` com `backend=bicycle_fake`. O fluxo externo
+permanece `/cmd_vel` e `/odom`, mas posição e velocidade das rodas existem somente em memória.
+O launch não consulta nem altera `mode: real`; o backend físico `bicycle_analog` continua bloqueado.

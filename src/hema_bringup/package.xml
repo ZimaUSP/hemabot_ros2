@@ -17,6 +17,7 @@
   <exec_depend>gazebo_ros2_control</exec_depend>
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>hema_description</exec_depend>
+  <exec_depend>hema_hardware</exec_depend>
   <exec_depend>joint_state_broadcaster</exec_depend>
   <exec_depend>joint_state_publisher</exec_depend>
   <exec_depend>launch</exec_depend>

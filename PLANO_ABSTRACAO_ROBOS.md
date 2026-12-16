@@ -303,6 +303,10 @@ O pacote `hema_hardware` agora fornece o `SystemInterface` comum e uma I/O
 liga esse plugin somente às duas rodas. O identificador físico `bicycle_analog` é recusado
 explicitamente e não altera o bloqueio do perfil real.
 
+O launch `hema_bringup/hardware_fake.launch.py` integra esse plugin ao
+`controller_manager`, `diff_drive_controller` e ao contrato comum `/cmd_vel`/`/odom`, sem
+Gazebo e sem acesso elétrico. Ele é um ensaio em memória, não um modo real do perfil.
+
 ## 9. Sequência de implementação e critérios de aceite
 
 | Etapa | Entrega | Critério para avançar |

@@ -113,7 +113,9 @@ def main(args=None):
     except KeyboardInterrupt:
         pass
     finally:
-        node.stop()
-        rclpy.spin_once(node, timeout_sec=0.05)
+        if rclpy.ok():
+            node.stop()
+            rclpy.spin_once(node, timeout_sec=0.05)
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
