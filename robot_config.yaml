@@ -1,0 +1,74 @@
+schema_version: 1
+
+# Troque somente estes dois campos para selecionar o perfil e o ambiente.
+active_robot: minihema
+mode: mock  # mock, simulation ou real
+
+robots:
+  minihema:
+    description:
+      package: d_hospital_description
+      xacro: urdf/d_hospital.xacro
+      mock_xacro_mappings:
+        sim_mode: true
+    geometry:
+      effective_wheel_radius_m: 0.0332
+      effective_wheel_separation_m: 0.169
+      source: minihema_launch/config/controllers.yaml
+    drive:
+      backend: minihema_l298n
+      pulses_per_wheel_rev: 12
+      control_rate_hz: 20
+      calibration_status: validated
+      gpio:
+        left_encoder: 9
+        right_encoder: 6
+        motor_in0: 8
+        motor_in1: 25
+        motor_in2: 21
+        motor_in3: 20
+        motor_enable_a: 11
+        motor_enable_b: 7
+    readiness:
+      real: true
+      blockers: []
+
+  hema:
+    description:
+      package: hema_description
+      xacro: urdf/robot.urdf.xacro
+      mock_xacro_mappings:
+        backend: none
+        command_interface: velocity
+    geometry:
+      effective_wheel_radius_m: 0.07937084960937502
+      effective_wheel_separation_m: 0.4095114440917969
+      source: hema_description/config/cad_parameters.yaml
+    drive:
+      backend: bicycle_analog
+      pulses_per_wheel_rev: 15
+      control_rate_hz: 100
+      calibration_status: pending
+      gpio:
+        left_throttle_pwm: 13
+        right_throttle_pwm: 18
+        left_reverse: 16
+        right_reverse: 23
+        left_hall: 21
+        right_hall: 25
+        left_brake_candidate: 20
+        right_brake_candidate: 24
+      electrical:
+        ignition_control: manual
+        brake_available: false
+        pwm_frequency_hz: null
+        throttle_stop_v: null
+        throttle_max_v: null
+    readiness:
+      real: false
+      blockers:
+        - confirmar a faixa eletrica do throttle com os drivers conectados
+        - confirmar polaridade de Reverse em cada roda
+        - confirmar ligacao e comportamento de L-Brake
+        - validar sinais Hall e 15 pulsos por volta nas duas rodas
+        - definir frequencia PWM, limites e resposta segura a perda de comando

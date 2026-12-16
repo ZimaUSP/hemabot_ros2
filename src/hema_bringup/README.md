@@ -1,0 +1,35 @@
+# hema_bringup
+
+Fundacao comum para selecionar e validar os perfis do MiniHema e do Hema V4.
+
+O arquivo `robot_config.yaml`, na raiz do repositorio, e a fonte de configuracao. O estado
+inicial e deliberadamente seguro: `active_robot: minihema` e `mode: mock`. O modo mock publica
+somente a descricao e os estados padrao das juntas; ele nao inicia `controller_manager`, plugins
+fisicos, GPIO ou motores.
+
+## Validar sem iniciar ROS
+
+Depois de compilar e carregar o workspace:
+
+```bash
+ros2 run hema_bringup validate_robot_config /caminho/para/robot_config.yaml
+```
+
+Durante o desenvolvimento, a validacao pura tambem pode ser executada diretamente:
+
+```bash
+PYTHONPATH=src/hema_bringup python3 -m hema_bringup.cli robot_config.yaml
+```
+
+## Iniciar o perfil mock
+
+Passe o caminho explicitamente para que a edicao do YAML tenha efeito sem recompilar:
+
+```bash
+ros2 launch hema_bringup robot.launch.py config:="$PWD/robot_config.yaml"
+```
+
+Para visualizar o Hemazao, altere apenas `active_robot: hema`, mantendo `mode: mock`.
+`mode: real` para o Hemazao e recusado enquanto as pendencias eletricas listadas no perfil nao
+forem resolvidas. Os modos `simulation` e `real` tambem nao sao iniciados por este primeiro
+launch; serao implementados em etapas posteriores.

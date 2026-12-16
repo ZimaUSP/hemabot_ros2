@@ -1,0 +1,299 @@
+"""Carregamento e validacao do perfil selecionado para os robos Hema."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Mapping
+
+import yaml
+
+
+SUPPORTED_SCHEMA_VERSION = 1
+SUPPORTED_MODES = frozenset({'mock', 'simulation', 'real'})
+SUPPORTED_CALIBRATION_STATES = frozenset({'pending', 'validated'})
+ROOT_KEYS = frozenset({'schema_version', 'active_robot', 'mode', 'robots'})
+PROFILE_KEYS = frozenset({'description', 'geometry', 'drive', 'readiness'})
+
+
+class ConfigError(ValueError):
+    """Erro de configuracao que deve impedir a inicializacao do robo."""
+
+
+@dataclass(frozen=True)
+class DescriptionConfig:
+    """Descricao Xacro usada pelo perfil selecionado."""
+
+    package: str
+    xacro: str
+    mock_xacro_mappings: Mapping[str, Any]
+
+
+@dataclass(frozen=True)
+class GeometryConfig:
+    """Geometria efetiva usada pelo controle diferencial."""
+
+    wheel_radius_m: float
+    wheel_separation_m: float
+    source: str
+
+
+@dataclass(frozen=True)
+class DriveConfig:
+    """Identificacao e parametros basicos do acionamento."""
+
+    backend: str
+    pulses_per_wheel_rev: int
+    control_rate_hz: float
+    calibration_status: str
+    gpio: Mapping[str, int]
+    electrical: Mapping[str, Any]
+
+
+@dataclass(frozen=True)
+class ReadinessConfig:
+    """Estado de liberacao do perfil para operacao real."""
+
+    real: bool
+    blockers: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class RobotProfile:
+    """Perfil completamente validado de um robo."""
+
+    name: str
+    description: DescriptionConfig
+    geometry: GeometryConfig
+    drive: DriveConfig
+    readiness: ReadinessConfig
+
+
+@dataclass(frozen=True)
+class RobotConfig:
+    """Configuracao resolvida para uma unica inicializacao."""
+
+    schema_version: int
+    active_robot: str
+    mode: str
+    profile: RobotProfile
+    source_path: Path
+
+
+def _mapping(value: Any, path: str) -> Mapping[str, Any]:
+    if not isinstance(value, Mapping):
+        raise ConfigError(f'{path} deve ser um mapa')
+    return value
+
+
+def _required(mapping: Mapping[str, Any], key: str, path: str) -> Any:
+    if key not in mapping:
+        raise ConfigError(f'campo obrigatorio ausente: {path}.{key}')
+    return mapping[key]
+
+
+def _nonempty_string(value: Any, path: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ConfigError(f'{path} deve ser texto nao vazio')
+    return value.strip()
+
+
+def _positive_number(value: Any, path: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ConfigError(f'{path} deve ser numerico')
+    result = float(value)
+    if not result > 0.0 or result == float('inf'):
+        raise ConfigError(f'{path} deve ser finito e positivo')
+    return result
+
+
+def _positive_integer(value: Any, path: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise ConfigError(f'{path} deve ser inteiro positivo')
+    return value
+
+
+def _relative_path(value: Any, path: str) -> str:
+    result = _nonempty_string(value, path)
+    candidate = Path(result)
+    if candidate.is_absolute() or '..' in candidate.parts:
+        raise ConfigError(f'{path} deve ser relativo ao pacote e nao pode conter ..')
+    return candidate.as_posix()
+
+
+def _validate_gpio(value: Any, path: str) -> Mapping[str, int]:
+    gpios = _mapping(value, path)
+    normalized: dict[str, int] = {}
+    used: dict[int, str] = {}
+    for name, pin in gpios.items():
+        signal = _nonempty_string(name, f'{path}.<sinal>')
+        if isinstance(pin, bool) or not isinstance(pin, int) or not 0 <= pin <= 27:
+            raise ConfigError(f'{path}.{signal} deve ser um GPIO BCM entre 0 e 27')
+        if pin in used:
+            raise ConfigError(
+                f'GPIO BCM {pin} repetido em {path}.{used[pin]} e {path}.{signal}'
+            )
+        used[pin] = signal
+        normalized[signal] = pin
+    return normalized
+
+
+def _validate_description(value: Any, path: str) -> DescriptionConfig:
+    description = _mapping(value, path)
+    mappings = _mapping(
+        description.get('mock_xacro_mappings', {}),
+        f'{path}.mock_xacro_mappings',
+    )
+    for name, mapping_value in mappings.items():
+        _nonempty_string(name, f'{path}.mock_xacro_mappings.<chave>')
+        if mapping_value is not None and not isinstance(mapping_value, (str, int, float, bool)):
+            raise ConfigError(
+                f'{path}.mock_xacro_mappings.{name} deve ser um valor escalar'
+            )
+    return DescriptionConfig(
+        package=_nonempty_string(_required(description, 'package', path), f'{path}.package'),
+        xacro=_relative_path(_required(description, 'xacro', path), f'{path}.xacro'),
+        mock_xacro_mappings=dict(mappings),
+    )
+
+
+def _validate_geometry(value: Any, path: str) -> GeometryConfig:
+    geometry = _mapping(value, path)
+    return GeometryConfig(
+        wheel_radius_m=_positive_number(
+            _required(geometry, 'effective_wheel_radius_m', path),
+            f'{path}.effective_wheel_radius_m',
+        ),
+        wheel_separation_m=_positive_number(
+            _required(geometry, 'effective_wheel_separation_m', path),
+            f'{path}.effective_wheel_separation_m',
+        ),
+        source=_nonempty_string(_required(geometry, 'source', path), f'{path}.source'),
+    )
+
+
+def _validate_drive(value: Any, path: str) -> DriveConfig:
+    drive = _mapping(value, path)
+    calibration_status = _nonempty_string(
+        _required(drive, 'calibration_status', path),
+        f'{path}.calibration_status',
+    )
+    if calibration_status not in SUPPORTED_CALIBRATION_STATES:
+        allowed = ', '.join(sorted(SUPPORTED_CALIBRATION_STATES))
+        raise ConfigError(f'{path}.calibration_status deve ser um de: {allowed}')
+    return DriveConfig(
+        backend=_nonempty_string(_required(drive, 'backend', path), f'{path}.backend'),
+        pulses_per_wheel_rev=_positive_integer(
+            _required(drive, 'pulses_per_wheel_rev', path),
+            f'{path}.pulses_per_wheel_rev',
+        ),
+        control_rate_hz=_positive_number(
+            _required(drive, 'control_rate_hz', path),
+            f'{path}.control_rate_hz',
+        ),
+        calibration_status=calibration_status,
+        gpio=_validate_gpio(drive.get('gpio', {}), f'{path}.gpio'),
+        electrical=dict(_mapping(drive.get('electrical', {}), f'{path}.electrical')),
+    )
+
+
+def _validate_readiness(value: Any, path: str) -> ReadinessConfig:
+    readiness = _mapping(value, path)
+    real = _required(readiness, 'real', path)
+    if not isinstance(real, bool):
+        raise ConfigError(f'{path}.real deve ser booleano')
+    raw_blockers = readiness.get('blockers', [])
+    if not isinstance(raw_blockers, list):
+        raise ConfigError(f'{path}.blockers deve ser uma lista')
+    blockers = tuple(
+        _nonempty_string(blocker, f'{path}.blockers[{index}]')
+        for index, blocker in enumerate(raw_blockers)
+    )
+    if not real and not blockers:
+        raise ConfigError(f'{path}.blockers deve explicar por que o modo real esta bloqueado')
+    return ReadinessConfig(real=real, blockers=blockers)
+
+
+def _validate_profile(name: str, value: Any, path: str) -> RobotProfile:
+    profile = _mapping(value, path)
+    unknown = set(profile) - PROFILE_KEYS
+    if unknown:
+        raise ConfigError(f'chaves desconhecidas em {path}: {", ".join(sorted(unknown))}')
+    return RobotProfile(
+        name=name,
+        description=_validate_description(
+            _required(profile, 'description', path), f'{path}.description'
+        ),
+        geometry=_validate_geometry(
+            _required(profile, 'geometry', path), f'{path}.geometry'
+        ),
+        drive=_validate_drive(_required(profile, 'drive', path), f'{path}.drive'),
+        readiness=_validate_readiness(
+            _required(profile, 'readiness', path), f'{path}.readiness'
+        ),
+    )
+
+
+def load_robot_config(path: str | Path) -> RobotConfig:
+    """Carrega, valida e resolve o perfil ativo do arquivo informado."""
+    source_path = Path(path).expanduser().resolve()
+    if not source_path.is_file():
+        raise ConfigError(f'arquivo de configuracao nao encontrado: {source_path}')
+    try:
+        raw = yaml.safe_load(source_path.read_text(encoding='utf-8'))
+    except yaml.YAMLError as error:
+        raise ConfigError(f'YAML invalido em {source_path}: {error}') from error
+    root = _mapping(raw, 'raiz')
+    unknown = set(root) - ROOT_KEYS
+    if unknown:
+        raise ConfigError(f'chaves desconhecidas na raiz: {", ".join(sorted(unknown))}')
+
+    schema_version = _required(root, 'schema_version', 'raiz')
+    if (
+        isinstance(schema_version, bool)
+        or not isinstance(schema_version, int)
+        or schema_version != SUPPORTED_SCHEMA_VERSION
+    ):
+        raise ConfigError(
+            f'schema_version={schema_version!r} nao suportado; '
+            f'esperado {SUPPORTED_SCHEMA_VERSION}'
+        )
+    mode = _nonempty_string(_required(root, 'mode', 'raiz'), 'raiz.mode')
+    if mode not in SUPPORTED_MODES:
+        raise ConfigError(f'modo desconhecido {mode!r}; use mock, simulation ou real')
+    active_robot = _nonempty_string(
+        _required(root, 'active_robot', 'raiz'), 'raiz.active_robot'
+    )
+    robots = _mapping(_required(root, 'robots', 'raiz'), 'raiz.robots')
+    if not robots:
+        raise ConfigError('raiz.robots deve conter pelo menos um perfil')
+    profiles: dict[str, RobotProfile] = {}
+    for raw_name, raw_profile in robots.items():
+        name = _nonempty_string(raw_name, 'raiz.robots.<nome>')
+        profiles[name] = _validate_profile(
+            name,
+            raw_profile,
+            f'raiz.robots.{name}',
+        )
+    if active_robot not in profiles:
+        available = ', '.join(sorted(profiles))
+        raise ConfigError(
+            f'robo ativo {active_robot!r} nao existe; disponiveis: {available}'
+        )
+    profile = profiles[active_robot]
+    if mode == 'real':
+        if not profile.readiness.real:
+            details = '; '.join(profile.readiness.blockers)
+            raise ConfigError(f'{active_robot} nao esta liberado para modo real: {details}')
+        if profile.drive.calibration_status != 'validated':
+            raise ConfigError(
+                f'{active_robot} nao pode usar modo real com calibracao '
+                f'{profile.drive.calibration_status!r}'
+            )
+    return RobotConfig(
+        schema_version=schema_version,
+        active_robot=active_robot,
+        mode=mode,
+        profile=profile,
+        source_path=source_path,
+    )

@@ -3,6 +3,11 @@ build
 install
 log
 
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
 # Claude Code (arquivos locais do assistente)
 .claude/
 CLAUDE.md
