@@ -1,0 +1,36 @@
+# Controle diferencial do Hema no referencial normalizado REP-103.
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    use_sim_time: true
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    diff_controller:
+      type: diff_drive_controller/DiffDriveController
+
+joint_state_broadcaster:
+  ros__parameters:
+    use_sim_time: true
+
+diff_controller:
+  ros__parameters:
+    use_sim_time: true
+    # A rotacao de pi transforma a roda nomeada "right" no lado fisico esquerdo
+    # do frame REP-103, e vice-versa. O sinal positivo continua sendo avanco.
+    left_wheel_names: [right_wheel_joint]
+    right_wheel_names: [left_wheel_joint]
+    wheel_separation: 0.4095114440917969
+    wheel_radius: 0.07937084960937502
+    publish_rate: 50.0
+    base_frame_id: base_footprint
+    odom_frame_id: odom
+    enable_odom_tf: true
+    use_stamped_vel: false
+    cmd_vel_timeout: 0.5
+    position_feedback: true
+    open_loop: false
+    velocity_rolling_window_size: 10
+    preserve_turning_radius: true
+    publish_limited_velocity: true
+    pose_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.1]
+    twist_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.1]

@@ -13,6 +13,8 @@
   <xacro:arg name="caster_mass_scale" default="1.0"/>
   <xacro:arg name="slide_mass_scale" default="1.0"/>
   <xacro:arg name="articulate_slides" default="false"/>
+  <!-- Gira o conjunto CAD em pi para expor +X frente e +Y esquerda (REP-103). -->
+  <xacro:arg name="normalize_frames" default="false"/>
   <xacro:arg name="slide_stage_travel" default="0.25"/>
   <xacro:arg name="caster_z_adjust" default="${cad['caster_z_adjust']}"/>
   <xacro:arg name="wheel_effort" default="12.0"/>

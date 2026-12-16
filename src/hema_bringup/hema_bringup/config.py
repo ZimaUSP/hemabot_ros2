@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, Mapping
 
 import yaml
@@ -13,7 +13,9 @@ SUPPORTED_SCHEMA_VERSION = 1
 SUPPORTED_MODES = frozenset({'mock', 'simulation', 'real'})
 SUPPORTED_CALIBRATION_STATES = frozenset({'pending', 'validated'})
 ROOT_KEYS = frozenset({'schema_version', 'active_robot', 'mode', 'robots'})
-PROFILE_KEYS = frozenset({'description', 'geometry', 'drive', 'readiness'})
+PROFILE_KEYS = frozenset({
+    'description', 'geometry', 'drive', 'readiness', 'simulation'
+})
 
 
 class ConfigError(ValueError):
@@ -59,6 +61,20 @@ class ReadinessConfig:
 
 
 @dataclass(frozen=True)
+class SimulationConfig:
+    """Recursos e argumentos usados pela simulacao Gazebo do perfil."""
+
+    backend: str
+    world_package: str
+    world: str
+    entity: str
+    spawn_z_m: float
+    controller_file: str | None
+    controllers: tuple[str, ...]
+    xacro_mappings: Mapping[str, Any]
+
+
+@dataclass(frozen=True)
 class RobotProfile:
     """Perfil completamente validado de um robo."""
 
@@ -67,6 +83,7 @@ class RobotProfile:
     geometry: GeometryConfig
     drive: DriveConfig
     readiness: ReadinessConfig
+    simulation: SimulationConfig
 
 
 @dataclass(frozen=True)
@@ -107,6 +124,15 @@ def _positive_number(value: Any, path: str) -> float:
     return result
 
 
+def _non_negative_number(value: Any, path: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ConfigError(f'{path} deve ser numerico')
+    result = float(value)
+    if result < 0.0 or result in (float('inf'), float('-inf')) or result != result:
+        raise ConfigError(f'{path} deve ser finito e nao negativo')
+    return result
+
+
 def _positive_integer(value: Any, path: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
         raise ConfigError(f'{path} deve ser inteiro positivo')
@@ -115,10 +141,16 @@ def _positive_integer(value: Any, path: str) -> int:
 
 def _relative_path(value: Any, path: str) -> str:
     result = _nonempty_string(value, path)
-    candidate = Path(result)
-    if candidate.is_absolute() or '..' in candidate.parts:
+    posix_candidate = PurePosixPath(result.replace('\\', '/'))
+    windows_candidate = PureWindowsPath(result)
+    if (
+        posix_candidate.is_absolute()
+        or windows_candidate.is_absolute()
+        or '..' in posix_candidate.parts
+        or '..' in windows_candidate.parts
+    ):
         raise ConfigError(f'{path} deve ser relativo ao pacote e nao pode conter ..')
-    return candidate.as_posix()
+    return posix_candidate.as_posix()
 
 
 def _validate_gpio(value: Any, path: str) -> Mapping[str, int]:
@@ -140,16 +172,10 @@ def _validate_gpio(value: Any, path: str) -> Mapping[str, int]:
 
 def _validate_description(value: Any, path: str) -> DescriptionConfig:
     description = _mapping(value, path)
-    mappings = _mapping(
+    mappings = _validate_scalar_mappings(
         description.get('mock_xacro_mappings', {}),
         f'{path}.mock_xacro_mappings',
     )
-    for name, mapping_value in mappings.items():
-        _nonempty_string(name, f'{path}.mock_xacro_mappings.<chave>')
-        if mapping_value is not None and not isinstance(mapping_value, (str, int, float, bool)):
-            raise ConfigError(
-                f'{path}.mock_xacro_mappings.{name} deve ser um valor escalar'
-            )
     return DescriptionConfig(
         package=_nonempty_string(_required(description, 'package', path), f'{path}.package'),
         xacro=_relative_path(_required(description, 'xacro', path), f'{path}.xacro'),
@@ -214,6 +240,63 @@ def _validate_readiness(value: Any, path: str) -> ReadinessConfig:
     return ReadinessConfig(real=real, blockers=blockers)
 
 
+def _validate_scalar_mappings(value: Any, path: str) -> Mapping[str, Any]:
+    mappings = _mapping(value, path)
+    normalized = {}
+    for name, mapping_value in mappings.items():
+        key = _nonempty_string(name, f'{path}.<chave>')
+        if mapping_value is not None and not isinstance(
+            mapping_value, (str, int, float, bool)
+        ):
+            raise ConfigError(f'{path}.{key} deve ser um valor escalar')
+        normalized[key] = mapping_value
+    return normalized
+
+
+def _validate_simulation(value: Any, path: str) -> SimulationConfig:
+    simulation = _mapping(value, path)
+    backend = _nonempty_string(
+        _required(simulation, 'backend', path), f'{path}.backend'
+    )
+    if backend != 'classic':
+        raise ConfigError(
+            f'{path}.backend={backend!r} ainda nao e suportado; use classic'
+        )
+    raw_controllers = _required(simulation, 'controllers', path)
+    if not isinstance(raw_controllers, list) or not raw_controllers:
+        raise ConfigError(f'{path}.controllers deve ser uma lista nao vazia')
+    controllers = tuple(
+        _nonempty_string(controller, f'{path}.controllers[{index}]')
+        for index, controller in enumerate(raw_controllers)
+    )
+    if len(set(controllers)) != len(controllers):
+        raise ConfigError(f'{path}.controllers nao pode conter nomes repetidos')
+    raw_controller_file = simulation.get('controller_file')
+    controller_file = None
+    if raw_controller_file is not None:
+        controller_file = _relative_path(
+            raw_controller_file, f'{path}.controller_file'
+        )
+    return SimulationConfig(
+        backend=backend,
+        world_package=_nonempty_string(
+            _required(simulation, 'world_package', path), f'{path}.world_package'
+        ),
+        world=_relative_path(_required(simulation, 'world', path), f'{path}.world'),
+        entity=_nonempty_string(
+            _required(simulation, 'entity', path), f'{path}.entity'
+        ),
+        spawn_z_m=_non_negative_number(
+            _required(simulation, 'spawn_z_m', path), f'{path}.spawn_z_m'
+        ),
+        controller_file=controller_file,
+        controllers=controllers,
+        xacro_mappings=_validate_scalar_mappings(
+            simulation.get('xacro_mappings', {}), f'{path}.xacro_mappings'
+        ),
+    )
+
+
 def _validate_profile(name: str, value: Any, path: str) -> RobotProfile:
     profile = _mapping(value, path)
     unknown = set(profile) - PROFILE_KEYS
@@ -230,6 +313,9 @@ def _validate_profile(name: str, value: Any, path: str) -> RobotProfile:
         drive=_validate_drive(_required(profile, 'drive', path), f'{path}.drive'),
         readiness=_validate_readiness(
             _required(profile, 'readiness', path), f'{path}.readiness'
+        ),
+        simulation=_validate_simulation(
+            _required(profile, 'simulation', path), f'{path}.simulation'
         ),
     )
 

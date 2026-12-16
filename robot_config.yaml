@@ -32,6 +32,18 @@ robots:
     readiness:
       real: true
       blockers: []
+    simulation:
+      backend: classic
+      world_package: hema_description
+      world: worlds/empty.world
+      entity: minihema
+      spawn_z_m: 0.0
+      controller_file: null
+      controllers:
+        - joint_broadcaster
+        - diff_controller
+      xacro_mappings:
+        sim_mode: true
 
   hema:
     description:
@@ -72,3 +84,17 @@ robots:
         - confirmar ligacao e comportamento de L-Brake
         - validar sinais Hall e 15 pulsos por volta nas duas rodas
         - definir frequencia PWM, limites e resposta segura a perda de comando
+    simulation:
+      backend: classic
+      world_package: hema_description
+      world: worlds/empty.world
+      entity: hema
+      spawn_z_m: 0.08937084960937502
+      controller_file: config/controllers_diff.yaml
+      controllers:
+        - joint_state_broadcaster
+        - diff_controller
+      xacro_mappings:
+        backend: classic
+        command_interface: velocity
+        normalize_frames: true

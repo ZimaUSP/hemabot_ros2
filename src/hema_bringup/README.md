@@ -31,5 +31,18 @@ ros2 launch hema_bringup robot.launch.py config:="$PWD/robot_config.yaml"
 
 Para visualizar o Hemazao, altere apenas `active_robot: hema`, mantendo `mode: mock`.
 `mode: real` para o Hemazao e recusado enquanto as pendencias eletricas listadas no perfil nao
-forem resolvidas. Os modos `simulation` e `real` tambem nao sao iniciados por este primeiro
-launch; serao implementados em etapas posteriores.
+forem resolvidas.
+
+## Simulacao comum
+
+Altere `mode: simulation` e mantenha o perfil desejado em `active_robot`. No primeiro alvo,
+ambos usam Gazebo Classic/ROS 2 Humble e o `diff_drive_controller` do proprio perfil:
+
+```bash
+ros2 launch hema_bringup robot.launch.py \
+  config:="$PWD/robot_config.yaml" gui:=false
+```
+
+O launch expande explicitamente o Xacro simulado, cria um unico `controller_manager` pelo plugin
+do Gazebo e ativa os controladores na ordem declarada. `mode: real` continua recusado e nenhum
+backend fisico e carregado por este pacote.

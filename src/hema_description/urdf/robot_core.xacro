@@ -121,6 +121,13 @@
   </xacro:macro>
 
   <xacro:macro name="hema_core" params="">
+    <xacro:if value="$(arg normalize_frames)">
+      <link name="base_footprint"/>
+      <joint name="base_footprint_to_cad" type="fixed">
+        <parent link="base_footprint"/><child link="base_link"/>
+        <origin xyz="0 0 0" rpy="0 0 ${pi}"/>
+      </joint>
+    </xacro:if>
     <link name="base_link">
       <xacro:hema_inertia cfg="${cad['links']['base_link']}" factor="$(arg base_mass_scale)"/>
       <xacro:visuals_base_link/>

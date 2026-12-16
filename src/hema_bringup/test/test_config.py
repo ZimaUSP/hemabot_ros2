@@ -39,6 +39,20 @@ def test_hema_can_be_selected_in_mock(tmp_path, raw_config):
     assert config.profile.drive.backend == 'bicycle_analog'
     assert config.profile.drive.pulses_per_wheel_rev == 15
     assert config.profile.description.mock_xacro_mappings['backend'] == 'none'
+    assert config.profile.simulation.controllers[-1] == 'diff_controller'
+
+
+def test_both_profiles_have_classic_simulation(tmp_path, raw_config):
+    minihema = load_robot_config(DEFAULT_CONFIG)
+    assert minihema.profile.simulation.backend == 'classic'
+    assert minihema.profile.simulation.controllers[-1] == 'diff_controller'
+
+    raw = copy.deepcopy(raw_config)
+    raw['active_robot'] = 'hema'
+    hema = load_robot_config(write_config(tmp_path, raw))
+    assert hema.profile.simulation.backend == 'classic'
+    assert hema.profile.simulation.xacro_mappings['normalize_frames'] is True
+    assert hema.profile.simulation.controller_file == 'config/controllers_diff.yaml'
 
 
 def test_hema_real_mode_is_blocked(tmp_path, raw_config):
@@ -74,4 +88,11 @@ def test_unknown_root_key_is_rejected(tmp_path, raw_config):
     raw = copy.deepcopy(raw_config)
     raw['typo'] = True
     with pytest.raises(ConfigError, match='chaves desconhecidas na raiz'):
+        load_robot_config(write_config(tmp_path, raw))
+
+
+def test_absolute_simulation_world_is_rejected(tmp_path, raw_config):
+    raw = copy.deepcopy(raw_config)
+    raw['robots']['minihema']['simulation']['world'] = '/tmp/world.world'
+    with pytest.raises(ConfigError, match='deve ser relativo ao pacote'):
         load_robot_config(write_config(tmp_path, raw))
