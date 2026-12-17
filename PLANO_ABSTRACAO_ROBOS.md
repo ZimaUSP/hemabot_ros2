@@ -294,18 +294,25 @@ documentar build por seleção de pacotes para permitir simulação/mock em PC s
 wiringPi ou GPIO de Raspberry.
 
 Estado atual nesta branch: `hema_drive_core` contém o contrato C++ puro e
-`hema_bicycle_backend` contém a máquina de estados testável de throttle, Hall e Reverse. A
-interface elétrica `BicycleIo` continua abstrata; ainda não há GPIO/PWM nem plugin
-`ros2_control` do Hemazão. O perfil registra `hardware_plugin: null` e permanece bloqueado.
+`hema_bicycle_backend` contém a máquina de estados testável de throttle, Hall e Reverse.
+`hema_hardware` implementa a interface elétrica Linux/Raspberry para GPIO v2, PWM por sysfs e
+contagem dos pulsos Hall. O acesso físico continua bloqueado por padrão e requer
+`arm_hardware=true` e calibração explicitamente validada.
 
-O pacote `hema_hardware` agora fornece o `SystemInterface` comum e uma I/O
-`bicycle_fake` para testes de ciclo de vida. A variante Xacro `backend:=hardware_fake`
-liga esse plugin somente às duas rodas. O identificador físico `bicycle_analog` é recusado
-explicitamente e não altera o bloqueio do perfil real.
+O pacote `hema_hardware` fornece o `SystemInterface` comum, uma I/O `bicycle_fake` para testes
+de ciclo de vida e a I/O `bicycle_analog` para o Raspberry. A variante Xacro
+`backend:=hardware_fake` liga o plugin somente às duas rodas. O perfil real ainda não seleciona
+`bicycle_analog`, porque frequência PWM, polaridades e curvas duty/velocidade finais não aparecem
+de forma única nas fontes versionadas.
 
 O launch `hema_bringup/hardware_fake.launch.py` integra esse plugin ao
 `controller_manager`, `diff_drive_controller` e ao contrato comum `/cmd_vel`/`/odom`, sem
 Gazebo e sem acesso elétrico. Ele é um ensaio em memória, não um modo real do perfil.
+
+O mapeamento físico consolidado e os campos de calibração obrigatórios estão em
+`src/hema_hardware/config/hema_v4_bicycle_reference.yaml`. O procedimento e as condições para
+habilitar a montagem estão em `src/hema_hardware/docs/PHYSICAL_IO.md`. Até esses campos receberem
+valores medidos, não criar um launch real com valores presumidos.
 
 ## 9. Sequência de implementação e critérios de aceite
 
@@ -351,5 +358,5 @@ para Jazzy será validada separadamente, sem presumir APIs ou parâmetros idênt
 - [Componentes de hardware, ros2_control Humble](https://control.ros.org/humble/doc/ros2_control/hardware_interface/doc/writing_new_hardware_component.html):
   plugins, ciclo de vida, `read()` e `write()`.
 
-Próxima entrega sugerida: etapas 1 e 2, com perfis validados e inicialização em mock.
-O planejamento desta branch não contém uma implementação parcial de driver físico.
+Próxima entrega sugerida: registrar os resultados finais da calibração elétrica no perfil,
+adicionar a variante Xacro/launch real e executar a sequência de ensaios com rodas suspensas.

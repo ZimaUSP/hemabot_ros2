@@ -1,0 +1,51 @@
+schema_version: 1
+robot: hema_v4
+source: HemaBot_V4_Documentacao_Modulo_1
+
+# O modelo normalizado gira o CAD em pi. Por isso o joint chamado "left" fica
+# no lado fisico direito e o joint "right" fica no lado fisico esquerdo.
+joint_wiring:
+  left_wheel_joint:
+    physical_driver: RD
+    throttle_gpio_bcm: 18
+    pwm_channel: 0
+    reverse_gpio_bcm: 23
+    brake_gpio_bcm: 24
+    hall_gpio_bcm: 25
+  right_wheel_joint:
+    physical_driver: LD
+    throttle_gpio_bcm: 13
+    pwm_channel: 1
+    reverse_gpio_bcm: 16
+    brake_gpio_bcm: 20
+    hall_gpio_bcm: 21
+
+linux:
+  gpio_chip: /dev/gpiochip0
+  pwm_chip: /sys/class/pwm/pwmchip0
+  # A sobreposicao PWM deve rotear o canal 0 ao BCM18 e o canal 1 ao BCM13.
+  pwm_overlay: "pwm-2chan,pin=18,func=2,pin2=13,func2=4"
+
+verified_characteristics:
+  brake_active_low: true
+  hall_pulses_per_revolution: 15
+  hall_edge: rising
+  throttle_filter_supply_v: 5.0
+  throttle_breakaway_v_approx: 1.3
+  throttle_breakaway_duty_approx: 0.26
+  ignition_control: manual
+
+# Estes valores nao aparecem de forma unica nas fontes versionadas. Eles sao
+# obrigatorios no ros2_control e devem receber os resultados finais do ensaio.
+required_calibration:
+  pwm_frequency_hz: null  # scripts encontrados: 1000 e 5000; PDF compara 1000 e 20000
+  left_reverse_high_for_negative: null
+  right_reverse_high_for_negative: null
+  left_maximum_speed_rad_s: null
+  right_maximum_speed_rad_s: null
+  left_minimum_drive_duty: null
+  right_minimum_drive_duty: null
+  left_duty_per_rad_s: null
+  right_duty_per_rad_s: null
+  left_maximum_duty: null
+  right_maximum_duty: null

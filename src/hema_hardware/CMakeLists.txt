@@ -11,7 +11,9 @@ find_package(rclcpp_lifecycle REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED
   src/differential_drive_hardware.cpp
-  src/fake_bicycle_io.cpp)
+  src/fake_bicycle_io.cpp
+  src/linux_raspberry_platform.cpp
+  src/raspberry_bicycle_io.cpp)
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic)
 target_include_directories(${PROJECT_NAME} PUBLIC
@@ -28,6 +30,7 @@ ament_target_dependencies(${PROJECT_NAME}
 pluginlib_export_plugin_description_file(hardware_interface hema_hardware.xml)
 
 install(DIRECTORY include/ DESTINATION include)
+install(DIRECTORY config docs DESTINATION share/${PROJECT_NAME})
 install(FILES README.md DESTINATION share/${PROJECT_NAME})
 install(TARGETS ${PROJECT_NAME} EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib

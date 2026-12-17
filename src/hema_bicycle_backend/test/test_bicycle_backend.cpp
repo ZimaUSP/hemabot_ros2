@@ -31,7 +31,7 @@ public:
     return configure_ok;
   }
 
-  bool read(BicycleFeedback & value) override
+  bool read(BicycleFeedback & value, double /*now_s*/) override
   {
     value = feedback;
     return read_ok;

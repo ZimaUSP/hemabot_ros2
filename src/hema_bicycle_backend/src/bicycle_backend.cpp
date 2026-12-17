@@ -177,7 +177,7 @@ hema_drive_core::BackendStatus BicycleBackend::update(double now_s)
     stop(StopReason::kCommandTimeout, now_s);
     return status_;
   }
-  if (!io_.read(feedback_)) {
+  if (!io_.read(feedback_, now_s)) {
     set_fault(FaultCode::kIoFailure, StopReason::kFeedbackLost);
     return status_;
   }

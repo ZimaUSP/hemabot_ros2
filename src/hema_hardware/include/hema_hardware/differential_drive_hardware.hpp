@@ -11,6 +11,7 @@
 #include "hardware_interface/system_interface.hpp"
 #include "hema_bicycle_backend/bicycle_backend.hpp"
 #include "hema_hardware/fake_bicycle_io.hpp"
+#include "hema_hardware/raspberry_bicycle_io.hpp"
 #include "rclcpp/logger.hpp"
 
 namespace hema_hardware
@@ -47,13 +48,17 @@ private:
   };
 
   bool validate_joint(const std::string & name) const;
-  hema_bicycle_backend::BicycleBackendConfig load_fake_config() const;
+  hema_bicycle_backend::BicycleBackendConfig load_backend_config(bool physical) const;
+  RaspberryBicycleIoConfig load_raspberry_config(
+    const hema_bicycle_backend::BicycleBackendConfig & backend_config) const;
   static bool backend_ok(const hema_drive_core::BackendStatus & status);
 
   Wheel left_;
   Wheel right_;
   double last_time_s_ = 0.0;
-  std::unique_ptr<FakeBicycleIo> fake_io_;
+  std::string backend_name_;
+  std::unique_ptr<hema_bicycle_backend::BicycleIo> io_;
+  FakeBicycleIo * fake_io_ = nullptr;
   std::unique_ptr<hema_bicycle_backend::BicycleBackend> backend_;
   rclcpp::Logger logger_{rclcpp::get_logger("DifferentialDriveHardware")};
 };

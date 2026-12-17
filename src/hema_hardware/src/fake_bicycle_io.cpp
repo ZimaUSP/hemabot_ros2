@@ -23,7 +23,8 @@ bool FakeBicycleIo::configure()
   return configured_;
 }
 
-bool FakeBicycleIo::read(hema_bicycle_backend::BicycleFeedback & feedback)
+bool FakeBicycleIo::read(
+  hema_bicycle_backend::BicycleFeedback & feedback, double /*now_s*/)
 {
   if (!configured_) {
     return false;

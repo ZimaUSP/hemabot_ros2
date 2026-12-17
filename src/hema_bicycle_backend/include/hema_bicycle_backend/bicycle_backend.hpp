@@ -58,7 +58,7 @@ class BicycleIo
 public:
   virtual ~BicycleIo() = default;
   virtual bool configure() = 0;
-  virtual bool read(BicycleFeedback & feedback) = 0;
+  virtual bool read(BicycleFeedback & feedback, double now_s) = 0;
   virtual bool apply(const BicycleOutput & output) = 0;
   virtual void shutdown() = 0;
 };

@@ -2,9 +2,10 @@
 
 Adaptador `ros2_control::SystemInterface` entre o controlador diferencial e os backends Hema.
 
-Nesta etapa somente `backend=bicycle_fake` é aceito. Essa I/O falsa simula posição e velocidade
-das duas rodas em memória e não importa bibliotecas de GPIO/PWM. `backend=bicycle_analog` é
-recusado durante `on_init()`, portanto este pacote ainda não aciona o Hemazão físico.
+`backend=bicycle_fake` simula posição e velocidade das duas rodas em memória e não abre GPIO/PWM.
+`backend=bicycle_analog` usa a API GPIO v2 do Linux, PWM por `/sys/class/pwm` e contagem Hall.
+O modo físico exige `arm_hardware=true`, `calibration_validated=true` e todos os parâmetros de
+calibração; não há defaults para frequência, curva de throttle ou sentido das rodas.
 
-O plugin exportado é `hema_hardware/DifferentialDriveHardware`. A implementação real exigirá um
-novo provedor de `BicycleIo`, calibrações elétricas completas e ensaios progressivos no robô.
+O plugin exportado é `hema_hardware/DifferentialDriveHardware`. O mapeamento extraído da PCB e
+as pendências que não aparecem de forma única nas fontes estão em `config/` e `docs/PHYSICAL_IO.md`.

@@ -15,7 +15,8 @@ public:
   explicit FakeBicycleIo(double maximum_acceleration_rad_s2);
 
   bool configure() override;
-  bool read(hema_bicycle_backend::BicycleFeedback & feedback) override;
+  bool read(
+    hema_bicycle_backend::BicycleFeedback & feedback, double now_s) override;
   bool apply(const hema_bicycle_backend::BicycleOutput & output) override;
   void shutdown() override;
 
